@@ -1,0 +1,462 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AtlasView } from './components/AtlasView';
+import { CodexView } from './components/CodexView';
+import { GamePlayView } from './components/GamePlayView';
+import { RecordsView } from './components/RecordsView';
+import { SummaryView } from './components/SummaryView';
+import { TitleScreen } from './components/TitleScreen';
+import { TopBar } from './components/TopBar';
+import { LEVEL_META_MAP } from './data/levelsMeta';
+import { QUESTIONS_BY_LEVEL } from './data/questions';
+import { REALM_MAP, REALMS, TOPIC_LABELS } from './data/realms';
+import {
+  AnswerRecord,
+  AppSection,
+  GameMode,
+  GameState,
+  Question,
+  RealmId,
+  SavedProgress,
+  TopicId,
+} from './types/game';
+import { playSoundFeedback } from './utils/audio';
+import { clearProgress, loadProgress, saveProgress } from './utils/storage';
+
+interface SessionConfig {
+  mode: GameMode;
+  level: number;
+  timed: boolean;
+  topicId?: TopicId;
+  realmId?: RealmId;
+}
+
+function getLevelDurationSeconds(level: number): number {
+  const mins = LEVEL_META_MAP[level]?.recommendedMinutes ?? 30;
+  return mins * 60;
+}
+
+function buildQuestionDeck(config: SessionConfig): Question[] {
+  const levelQuestions = QUESTIONS_BY_LEVEL[config.level] ?? QUESTIONS_BY_LEVEL[2];
+
+  if (config.mode === 'level_30' || config.mode === 'full_30') {
+    return [...levelQuestions];
+  }
+
+  if (config.mode === 'expedition_10') {
+    return REALMS.map((realm) => {
+      const candidates = levelQuestions.filter((q) => q.realmId === realm.id);
+      const idx = Math.floor(Math.random() * candidates.length);
+      return candidates[idx];
+    });
+  }
+
+  if (config.mode === 'topic_practice' && config.topicId) {
+    return levelQuestions.filter((q) => q.topicId === config.topicId);
+  }
+
+  if (config.mode === 'realm_practice' && config.realmId) {
+    return levelQuestions.filter((q) => q.realmId === config.realmId);
+  }
+
+  return [...levelQuestions];
+}
+
+function getModeLabel(config: SessionConfig): string {
+  if (config.mode === 'level_30' || config.mode === 'full_30') {
+    return config.timed
+      ? `Ур. ${config.level} · 30 вопросов (таймер)`
+      : `Ур. ${config.level} · 30 вопросов`;
+  }
+  if (config.mode === 'expedition_10') {
+    return `Ур. ${config.level} · Экспедиция (10)`;
+  }
+  if (config.mode === 'topic_practice' && config.topicId) {
+    return `Ур. ${config.level} · ${TOPIC_LABELS[config.topicId]}`;
+  }
+  if (config.mode === 'realm_practice' && config.realmId) {
+    return `Ур. ${config.level} · ${REALM_MAP[config.realmId].name}`;
+  }
+  return `Уровень ${config.level}`;
+}
+
+function parseInitialSessionFromUrl(): {
+  autoStart: boolean;
+  config: SessionConfig;
+} {
+  if (typeof window === 'undefined') {
+    return { autoStart: false, config: { mode: 'level_30', level: 2, timed: true } };
+  }
+  const params = new URLSearchParams(window.location.search);
+  const modeParam = params.get('mode') as GameMode | null;
+  const levelParam = Number(params.get('level'));
+  const timedParam = params.get('timed');
+  const topicParam = params.get('topic') as TopicId | null;
+  const realmParam = params.get('realm') as RealmId | null;
+  const autostart = params.get('autostart') === '1';
+
+  const validModes: GameMode[] = [
+    'level_30',
+    'full_30',
+    'expedition_10',
+    'topic_practice',
+    'realm_practice',
+  ];
+  const mode: GameMode =
+    modeParam && validModes.includes(modeParam) ? modeParam : 'level_30';
+  const level =
+    Number.isInteger(levelParam) && levelParam >= 1 && levelParam <= 12 ? levelParam : 2;
+  const timed = timedParam !== null ? timedParam === '1' : mode === 'level_30' || mode === 'full_30';
+  const topicId = topicParam && TOPIC_LABELS[topicParam] ? topicParam : undefined;
+  const realmId = realmParam && REALM_MAP[realmParam] ? realmParam : undefined;
+
+  return {
+    autoStart: autostart,
+    config: { mode, level, timed, topicId, realmId },
+  };
+}
+
+export default function App() {
+  const initialUrl = useRef(parseInitialSessionFromUrl());
+  const [progress, setProgress] = useState<SavedProgress>(() => loadProgress());
+  const [activeSection, setActiveSection] = useState<AppSection>('play');
+  const [selectedLevel, setSelectedLevel] = useState<number>(() => initialUrl.current.config.level);
+  const [gameState, setGameState] = useState<GameState>(() =>
+    initialUrl.current.autoStart ? 'PLAYING' : 'TITLE_MENU'
+  );
+
+  const [sessionConfig, setSessionConfig] = useState<SessionConfig>(
+    () => initialUrl.current.config
+  );
+  const [deck, setDeck] = useState<Question[]>(() =>
+    initialUrl.current.autoStart ? buildQuestionDeck(initialUrl.current.config) : []
+  );
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState<AnswerRecord[]>([]);
+  const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [maxStreak, setMaxStreak] = useState(0);
+  const [secondsLeft, setSecondsLeft] = useState(() =>
+    getLevelDurationSeconds(initialUrl.current.config.level)
+  );
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [newlyMasteredRealms, setNewlyMasteredRealms] = useState<RealmId[]>([]);
+
+  const questionStartRef = useRef<number>(Date.now());
+
+  const finalizeRun = useCallback(
+    (
+      finalQuestions: Question[],
+      finalAnswers: AnswerRecord[],
+      finalScore: number,
+      finalMaxStreak: number,
+      finalDuration: number,
+      config: SessionConfig
+    ) => {
+      const realmsInDeck = Array.from(new Set(finalQuestions.map((q) => q.realmId))) as RealmId[];
+      const masteredInRun: RealmId[] = realmsInDeck.filter((rId) => {
+        const rQs = finalQuestions.filter((q) => q.realmId === rId);
+        if (config.mode === 'topic_practice' && rQs.length < 2) return false;
+        return rQs.every((q) => finalAnswers.find((a) => a.questionId === q.id)?.isCorrect);
+      });
+
+      const correctCount = finalAnswers.filter((a) => a.isCorrect).length;
+      const skippedCount = finalAnswers.filter((a) => a.selectedIndex === null).length;
+      const runAccuracy =
+        finalQuestions.length > 0 ? Math.round((correctCount / finalQuestions.length) * 100) : 0;
+
+      setProgress((prev) => {
+        const updatedMastered = Array.from(new Set([...prev.masteredRealms, ...masteredInRun]));
+        const newlyEarned = masteredInRun.filter((id) => !prev.masteredRealms.includes(id));
+        setNewlyMasteredRealms(newlyEarned.length > 0 ? newlyEarned : masteredInRun);
+
+        const newlySolved = finalAnswers.filter((a) => a.isCorrect).map((a) => a.questionId);
+        const updatedSolved = Array.from(new Set([...prev.solvedQuestionIds, ...newlySolved]));
+
+        const prevLevelRec = prev.levelRecords?.[config.level];
+        const isFullLevelAttempt =
+          config.mode === 'level_30' || config.mode === 'full_30' || config.mode === 'expedition_10';
+        const updatedLevelRecords = { ...(prev.levelRecords ?? {}) };
+        if (isFullLevelAttempt) {
+          updatedLevelRecords[config.level] = {
+            bestScore: Math.max(prevLevelRec?.bestScore ?? 0, finalScore),
+            bestAccuracy: Math.max(prevLevelRec?.bestAccuracy ?? 0, runAccuracy),
+            attempts: (prevLevelRec?.attempts ?? 0) + 1,
+          };
+        }
+
+        const nextRun = {
+          id: `${Date.now()}`,
+          dateIso: new Date().toISOString(),
+          mode: config.mode,
+          level: config.level,
+          modeLabel: getModeLabel(config),
+          totalQuestions: finalQuestions.length,
+          correctCount,
+          skippedCount,
+          score: finalScore,
+          maxStreak: finalMaxStreak,
+          durationSeconds: finalDuration,
+          masteredRealms: masteredInRun,
+        };
+
+        const nextProgress: SavedProgress = {
+          ...prev,
+          bestScore: Math.max(prev.bestScore, finalScore),
+          totalAnswered: prev.totalAnswered + finalAnswers.length,
+          totalCorrect: prev.totalCorrect + correctCount,
+          masteredRealms: updatedMastered,
+          solvedQuestionIds: updatedSolved,
+          recentRuns: [nextRun, ...prev.recentRuns].slice(0, 20),
+          levelRecords: updatedLevelRecords,
+        };
+        saveProgress(nextProgress);
+        return nextProgress;
+      });
+
+      playSoundFeedback('victory', progress.soundEnabled);
+      setGameState('GAME_OVER');
+    },
+    [progress.soundEnabled]
+  );
+
+  useEffect(() => {
+    if (gameState !== 'PLAYING' || activeSection !== 'play') return;
+
+    const timer = window.setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1);
+      if (sessionConfig.timed) {
+        setSecondsLeft((prev) => {
+          if (prev <= 1) {
+            window.clearInterval(timer);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [gameState, activeSection, sessionConfig.timed]);
+
+  useEffect(() => {
+    if (gameState === 'PLAYING' && sessionConfig.timed && secondsLeft === 0) {
+      const answeredIds = new Set(answers.map((a) => a.questionId));
+      const filledAnswers = [...answers];
+      for (const q of deck) {
+        if (!answeredIds.has(q.id)) {
+          filledAnswers.push({
+            questionId: q.id,
+            selectedIndex: null,
+            isCorrect: false,
+            usedHint: false,
+            pointsEarned: 0,
+            timeSpentSeconds: 0,
+          });
+        }
+      }
+      setAnswers(filledAnswers);
+      finalizeRun(deck, filledAnswers, score, maxStreak, elapsedSeconds, sessionConfig);
+    }
+  }, [
+    gameState,
+    sessionConfig,
+    secondsLeft,
+    answers,
+    deck,
+    score,
+    maxStreak,
+    elapsedSeconds,
+    finalizeRun,
+  ]);
+
+  const startGame = (config: SessionConfig) => {
+    const newDeck = buildQuestionDeck(config);
+    setSelectedLevel(config.level);
+    setSessionConfig(config);
+    setDeck(newDeck);
+    setCurrentIndex(0);
+    setAnswers([]);
+    setScore(0);
+    setStreak(0);
+    setMaxStreak(0);
+    setSecondsLeft(getLevelDurationSeconds(config.level));
+    setElapsedSeconds(0);
+    setNewlyMasteredRealms([]);
+    questionStartRef.current = Date.now();
+    setActiveSection('play');
+    setGameState('PLAYING');
+    playSoundFeedback('click', progress.soundEnabled);
+  };
+
+  const handleSubmitAnswer = (selectedIndex: number | null, usedHint: boolean) => {
+    const currentQ = deck[currentIndex];
+    if (!currentQ) return;
+    if (answers.some((a) => a.questionId === currentQ.id)) return;
+
+    const isCorrect = selectedIndex !== null && selectedIndex === currentQ.correctIndex;
+    const spent = Math.max(1, Math.round((Date.now() - questionStartRef.current) / 1000));
+
+    let nextStreak = 0;
+    let pointsEarned = 0;
+
+    if (isCorrect) {
+      nextStreak = streak + 1;
+      // Scale base points slightly with level difficulty (100 at level 1 up to 210 at level 12)
+      const basePoints = 100 + (sessionConfig.level - 1) * 10;
+      const streakBonus = Math.min(nextStreak - 1, 5) * 15;
+      const rawPoints = basePoints + streakBonus;
+      pointsEarned = usedHint ? Math.round(rawPoints * 0.75) : rawPoints;
+      playSoundFeedback('correct', progress.soundEnabled);
+    } else {
+      playSoundFeedback('wrong', progress.soundEnabled);
+    }
+
+    const record: AnswerRecord = {
+      questionId: currentQ.id,
+      selectedIndex,
+      isCorrect,
+      usedHint,
+      pointsEarned,
+      timeSpentSeconds: spent,
+    };
+
+    setAnswers((prev) => [...prev, record]);
+    setScore((prev) => prev + pointsEarned);
+    setStreak(nextStreak);
+    setMaxStreak((prev) => Math.max(prev, nextStreak));
+  };
+
+  const handleNextQuestion = () => {
+    if (currentIndex + 1 < deck.length) {
+      setCurrentIndex((prev) => prev + 1);
+      questionStartRef.current = Date.now();
+    } else {
+      finalizeRun(deck, answers, score, maxStreak, elapsedSeconds, sessionConfig);
+    }
+  };
+
+  const handleToggleSound = () => {
+    setProgress((prev) => {
+      const next = { ...prev, soundEnabled: !prev.soundEnabled };
+      saveProgress(next);
+      return next;
+    });
+  };
+
+  const handleTogglePause = () => {
+    setGameState((prev) => (prev === 'PLAYING' ? 'PAUSED' : prev === 'PAUSED' ? 'PLAYING' : prev));
+  };
+
+  const handleExitToMenu = () => {
+    setGameState('TITLE_MENU');
+    setActiveSection('play');
+  };
+
+  const handleTopBarPrimaryAction = () => {
+    if (activeSection === 'play' && (gameState === 'PLAYING' || gameState === 'PAUSED')) {
+      handleExitToMenu();
+    } else {
+      startGame({ mode: 'level_30', level: selectedLevel, timed: false });
+    }
+  };
+
+  const handleResetProgress = () => {
+    setProgress(clearProgress());
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F6F4EF] text-[#171A1F]">
+      <TopBar
+        activeSection={activeSection}
+        gameState={gameState}
+        onNavigate={(section) => setActiveSection(section)}
+        onPrimaryAction={handleTopBarPrimaryAction}
+      />
+
+      <main className="flex-1">
+        {activeSection === 'play' && gameState === 'TITLE_MENU' && (
+          <TitleScreen
+            progress={progress}
+            selectedLevel={selectedLevel}
+            onSelectLevel={setSelectedLevel}
+            onStartGame={startGame}
+          />
+        )}
+
+        {activeSection === 'play' &&
+          (gameState === 'PLAYING' || gameState === 'PAUSED') &&
+          deck.length > 0 && (
+            <GamePlayView
+              questions={deck}
+              level={sessionConfig.level}
+              currentIndex={currentIndex}
+              answers={answers}
+              score={score}
+              streak={streak}
+              timed={sessionConfig.timed}
+              secondsLeft={secondsLeft}
+              gameState={gameState}
+              soundEnabled={progress.soundEnabled}
+              onToggleSound={handleToggleSound}
+              onTogglePause={handleTogglePause}
+              onSubmitAnswer={handleSubmitAnswer}
+              onNextQuestion={handleNextQuestion}
+              onExitToMenu={handleExitToMenu}
+            />
+          )}
+
+        {activeSection === 'play' && gameState === 'GAME_OVER' && (
+          <SummaryView
+            questions={deck}
+            level={sessionConfig.level}
+            answers={answers}
+            score={score}
+            maxStreak={maxStreak}
+            durationSeconds={elapsedSeconds}
+            newlyMasteredRealms={newlyMasteredRealms}
+            onPlayAgain={() => startGame(sessionConfig)}
+            onNextLevel={
+              sessionConfig.level < 12
+                ? () =>
+                    startGame({
+                      mode: 'level_30',
+                      level: sessionConfig.level + 1,
+                      timed: sessionConfig.timed,
+                    })
+                : undefined
+            }
+            onReturnToMenu={handleExitToMenu}
+          />
+        )}
+
+        {activeSection === 'atlas' && (
+          <AtlasView
+            progress={progress}
+            selectedLevel={selectedLevel}
+            onStartRealm={(realmId) =>
+              startGame({
+                mode: 'realm_practice',
+                level: selectedLevel,
+                timed: false,
+                realmId,
+              })
+            }
+          />
+        )}
+
+        {activeSection === 'codex' && <CodexView />}
+
+        {activeSection === 'records' && (
+          <RecordsView progress={progress} onResetProgress={handleResetProgress} />
+        )}
+      </main>
+
+      <footer className="border-t border-[#E3DFD6] bg-[#F2EFE8] py-5 text-xs text-[#6B7280]">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
+          <span>Сказания о Данных · 12 уровней · 360 вопросов по Data Analytics</span>
+          <span>SQL · Spark · Hadoop · Hive · ML · Python · JSON · Git</span>
+        </div>
+      </footer>
+    </div>
+  );
+}

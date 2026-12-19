@@ -2,17 +2,37 @@
 
 @layer base {
   :root {
-    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-display: 'Unbounded', 'Manrope', system-ui, sans-serif;
     --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --space-void: #060312;
+    --space-deep: #0b0620;
+    --space-surface: rgba(16, 10, 38, 0.86);
+    --space-surface-elevated: rgba(24, 15, 54, 0.92);
+    --space-border: rgba(168, 85, 247, 0.36);
+
+    --toxic-lime: #b6ff00;
+    --toxic-cyan: #00f5ff;
+    --toxic-magenta: #ff2a9d;
+    --toxic-violet: #a855f7;
+    --toxic-yellow: #ffe600;
+    --toxic-mint: #00ff9c;
   }
 
   html {
     font-family: var(--font-sans);
-    background-color: #f6f4ef;
-    color: #171a1f;
+    background-color: var(--space-void);
+    color: #f4f7ff;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--space-void);
+    color: #f4f7ff;
+    overflow-x: hidden;
   }
 
   h1, h2, h3, .font-display {
@@ -36,12 +56,221 @@
   text-wrap: balance;
 }
 
-/* Subtle mineral grain and woven geometric border pattern */
-.ornament-divider {
-  height: 12px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12' viewBox='0 0 48 12'%3E%3Cpath d='M0 6 L6 1 L12 6 L6 11 Z M24 6 L30 1 L36 6 L30 11 Z' fill='none' stroke='%23C9C1B2' stroke-width='1'/%3E%3Ccircle cx='18' cy='6' r='1.2' fill='%23C9C1B2'/%3E%3Ccircle cx='42' cy='6' r='1.2' fill='%23C9C1B2'/%3E%3C/svg%3E");
+/* ============================================================================
+   Mixed Curvilinear Shapes: Soft Organic + Strict Sculpted Angular Geometry
+   ============================================================================ */
+
+/* Soft organic liquid curve — futuristic monolith */
+.shape-cosmic-soft {
+  border-radius: 32px 10px 36px 12px;
+}
+
+/* Inverse sweeping wave curve */
+.shape-panel-wave {
+  border-radius: 12px 34px 12px 34px;
+}
+
+/* Soft asymmetric rounded capsule panel */
+.shape-cosmic-orb {
+  border-radius: 26px 26px 8px 26px;
+}
+
+/* Strict angled chamfered panel (pure border-friendly version via clip-path + border glow) */
+.shape-cosmic-strict {
+  clip-path: polygon(
+    18px 0%,
+    calc(100% - 6px) 0%,
+    100% 6px,
+    100% calc(100% - 18px),
+    calc(100% - 18px) 100%,
+    6px 100%,
+    0% calc(100% - 6px),
+    0% 18px
+  );
+}
+
+/* Strict angular frame wrapper for glowing chamfered outline */
+.strict-frame {
+  position: relative;
+  padding: 1.5px;
+  background: linear-gradient(135deg, #b6ff00 0%, #00f5ff 45%, #ff2a9d 100%);
+  clip-path: polygon(
+    20px 0%,
+    100% 0%,
+    100% calc(100% - 20px),
+    calc(100% - 20px) 100%,
+    0% 100%,
+    0% 20px
+  );
+}
+
+.strict-frame-cyan {
+  position: relative;
+  padding: 1.5px;
+  background: linear-gradient(135deg, #00f5ff 0%, #a855f7 65%, #ff2a9d 100%);
+  clip-path: polygon(
+    16px 0%,
+    100% 0%,
+    100% calc(100% - 16px),
+    calc(100% - 16px) 100%,
+    0% 100%,
+    0% 16px
+  );
+}
+
+.strict-frame-inner {
+  clip-path: polygon(
+    19px 0%,
+    100% 0%,
+    100% calc(100% - 19px),
+    calc(100% - 19px) 100%,
+    0% 100%,
+    0% 19px
+  );
+}
+
+.strict-frame-inner-sm {
+  clip-path: polygon(
+    15px 0%,
+    100% 0%,
+    100% calc(100% - 15px),
+    calc(100% - 15px) 100%,
+    0% 100%,
+    0% 15px
+  );
+}
+
+/* Soft fluid action button */
+.shape-btn-organic {
+  border-radius: 26px 8px 26px 8px;
+}
+
+/* Sweeping pill-arc action button */
+.shape-btn-arc {
+  border-radius: 999px 14px 999px 14px;
+}
+
+/* Strict chamfered tactical button */
+.shape-btn-strict {
+  clip-path: polygon(
+    12px 0%,
+    100% 0%,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    0% 100%,
+    0% 12px
+  );
+}
+
+/* Curvilinear asymmetric option card */
+.shape-option-even {
+  border-radius: 24px 8px 20px 8px;
+}
+
+.shape-option-odd {
+  border-radius: 8px 24px 8px 20px;
+}
+
+/* Neon cosmic glows (subtle & crisp for legibility) */
+.glow-lime {
+  box-shadow: 0 0 22px rgba(182, 255, 0, 0.28), 0 8px 28px rgba(6, 3, 18, 0.55);
+}
+
+.glow-cyan {
+  box-shadow: 0 0 20px rgba(0, 245, 255, 0.25), 0 8px 26px rgba(6, 3, 18, 0.55);
+}
+
+.glow-magenta {
+  box-shadow: 0 0 22px rgba(255, 42, 157, 0.28), 0 8px 28px rgba(6, 3, 18, 0.55);
+}
+
+.glow-card {
+  box-shadow: 0 12px 36px rgba(4, 2, 14, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Surface helpers */
+.cosmic-glass {
+  background: rgba(15, 9, 36, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.cosmic-glass-strong {
+  background: rgba(13, 8, 32, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Glowing orbital wave divider */
+.cosmic-divider {
+  height: 18px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='18' viewBox='0 0 120 18'%3E%3Cpath d='M0 9 Q15 1 30 9 T60 9 T90 9 T120 9' fill='none' stroke='%2300F5FF' stroke-opacity='0.55' stroke-width='1.5'/%3E%3Cpath d='M0 9 L6 4 L12 9 L6 14 Z M60 9 L66 4 L72 9 L66 14 Z' fill='%23B6FF00' fill-opacity='0.85'/%3E%3Ccircle cx='36' cy='9' r='2' fill='%23FF2A9D'/%3E%3Ccircle cx='96' cy='9' r='2' fill='%23FFE600'/%3E%3C/svg%3E");
   background-repeat: repeat-x;
   background-position: center;
+}
+
+/* Cosmic starfield twinkle */
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes orbit-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes drift-nebula {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(2%, -2%, 0) scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+.animate-twinkle {
+  animation: twinkle var(--twinkle-dur, 4s) ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0s);
+}
+
+.animate-orbit-slow {
+  animation: orbit-slow 90s linear infinite;
+}
+
+.animate-drift-nebula {
+  animation: drift-nebula 18s ease-in-out infinite;
+}
+
+/* Dark cosmic custom scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080417;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #b6ff00 0%, #00f5ff 55%, #ff2a9d 100%);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b6ff00;
 }
 
 @media (prefers-reduced-motion: reduce) {

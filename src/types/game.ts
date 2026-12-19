@@ -96,6 +96,23 @@ export interface LevelBestRecord {
   attempts: number;
 }
 
+export interface AnswerInsight {
+  optionLetter: string;
+  optionText: string;
+  conceptTitle: string;
+  verdictStatus: 'correct' | 'wrong' | 'hidden';
+  verdictExplanation: string;
+  whatIsIt: string;
+  simpleExplanation: string;
+  businessAndLife: string;
+  immersiveTheater: string;
+  culturalPromotion: string;
+  realmName: string;
+  realmSymbol: string;
+  realmGuardian: string;
+  realmAccent: string;
+}
+
 export interface SavedProgress {
   bestScore: number;
   totalAnswered: number;

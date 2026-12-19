@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AtlasView } from './components/AtlasView';
 import { CodexView } from './components/CodexView';
+import { CosmicBackdrop } from './components/CosmicBackdrop';
 import { GamePlayView } from './components/GamePlayView';
 import { RecordsView } from './components/RecordsView';
 import { SummaryView } from './components/SummaryView';
@@ -365,7 +366,8 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F4EF] text-[#171A1F]">
+    <div className="relative min-h-screen flex flex-col bg-transparent text-[#F4F7FF]">
+      <CosmicBackdrop />
       <TopBar
         activeSection={activeSection}
         gameState={gameState}
@@ -451,9 +453,9 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#E3DFD6] bg-[#F2EFE8] py-5 text-xs text-[#6B7280]">
+      <footer className="border-t border-[#00F5FF]/20 bg-[#070317]/85 backdrop-blur-sm py-5 text-xs text-[#A9B2D8]">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
-          <span>Сказания о Данных · 12 уровней · 360 вопросов по Data Analytics</span>
+          <span>Сказания о Данных · 12 уровней · 360 вопросов · Космический атлас культур</span>
           <span>SQL · Spark · Hadoop · Hive · ML · Python · JSON · Git</span>
         </div>
       </footer>

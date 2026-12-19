@@ -24,13 +24,13 @@ export const TopBar: React.FC<TopBarProps> = ({
   const isPlaying = activeSection === 'play' && (gameState === 'PLAYING' || gameState === 'PAUSED');
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E3DFD6] bg-[#F6F4EF]/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-30 border-b border-[#00F5FF]/25 bg-[#070317]/88 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-4 py-3.5 sm:px-6">
         {/* Zone 1: Single text element wordmark */}
         <button
           type="button"
           onClick={() => onNavigate('play')}
-          className="font-display text-2xl font-bold tracking-tight text-[#171A1F] whitespace-nowrap shrink-0 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F5C4D]"
+          className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#B6FF00] whitespace-nowrap shrink-0 text-left transition-colors hover:text-[#00F5FF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]"
         >
           Сказания о Данных
         </button>
@@ -38,7 +38,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Zone 2: 4 clean single-line text nav links */}
         <nav
           aria-label="Основная навигация"
-          className="hidden md:flex items-center gap-7 text-sm font-medium"
+          className="hidden md:flex items-center gap-7 text-sm font-semibold"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
@@ -47,17 +47,17 @@ export const TopBar: React.FC<TopBarProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate(item.id)}
-                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F5C4D] ${
+                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00F5FF] ${
                   isActive
-                    ? 'text-[#0F5C4D] font-semibold'
-                    : 'text-[#525866] hover:text-[#171A1F]'
+                    ? 'text-[#00F5FF]'
+                    : 'text-[#C2C9E6] hover:text-[#B6FF00]'
                 }`}
               >
                 {item.label}
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[15px] h-[2px] bg-[#0F5C4D]"
+                    className="absolute inset-x-0 -bottom-[15px] h-[2px] bg-gradient-to-r from-[#B6FF00] via-[#00F5FF] to-[#FF2A9D]"
                   />
                 )}
               </button>
@@ -70,7 +70,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             type="button"
             onClick={onPrimaryAction}
-            className="rounded-lg bg-[#0F5C4D] px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#0B463B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F5C4D]"
+            className="shape-btn-arc bg-[#B6FF00] px-5 py-2 text-xs sm:text-sm font-extrabold text-[#060312] whitespace-nowrap shrink-0 transition-all duration-150 hover:bg-[#00F5FF] glow-lime focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B6FF00]"
           >
             {isPlaying ? 'Выйти в меню' : 'Начать тест'}
           </button>
@@ -80,7 +80,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       {/* Compact single-row mobile navigation */}
       <nav
         aria-label="Мобильная навигация"
-        className="flex md:hidden items-center gap-5 overflow-x-auto border-t border-[#E8E4DC] px-4 py-2 text-xs font-medium"
+        className="flex md:hidden items-center gap-5 overflow-x-auto border-t border-[#2A1E52] px-4 py-2 text-xs font-semibold"
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activeSection === item.id;
@@ -90,7 +90,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               type="button"
               onClick={() => onNavigate(item.id)}
               className={`py-1 whitespace-nowrap shrink-0 ${
-                isActive ? 'text-[#0F5C4D] font-semibold' : 'text-[#525866]'
+                isActive ? 'text-[#B6FF00]' : 'text-[#C2C9E6]'
               }`}
             >
               {item.label}

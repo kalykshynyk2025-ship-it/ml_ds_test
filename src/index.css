@@ -6,32 +6,33 @@
     --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    --space-void: #060312;
-    --space-deep: #0b0620;
-    --space-surface: rgba(16, 10, 38, 0.86);
-    --space-surface-elevated: rgba(24, 15, 54, 0.92);
-    --space-border: rgba(168, 85, 247, 0.36);
+    --space-black: #040812;
+    --space-navy: #081226;
+    --space-surface: rgba(9, 19, 39, 0.84);
+    --space-surface-solid: #0b162d;
+    --space-line: rgba(56, 189, 248, 0.22);
 
-    --toxic-lime: #b6ff00;
-    --toxic-cyan: #00f5ff;
-    --toxic-magenta: #ff2a9d;
-    --toxic-violet: #a855f7;
-    --toxic-yellow: #ffe600;
-    --toxic-mint: #00ff9c;
+    --accent-cyan: #22d3ee;
+    --accent-blue: #38bdf8;
+    --accent-teal: #14b8a6;
+    --accent-amber: #f59e0b;
+    --accent-orange: #fb923c;
+    --accent-gold: #facc15;
+    --accent-violet: #a78bfa;
   }
 
   html {
     font-family: var(--font-sans);
-    background-color: var(--space-void);
-    color: #f4f7ff;
+    background-color: var(--space-black);
+    color: #f1f5f9;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     color-scheme: dark;
   }
 
   body {
-    background-color: var(--space-void);
-    color: #f4f7ff;
+    background-color: var(--space-black);
+    color: #f1f5f9;
     overflow-x: hidden;
   }
 
@@ -48,176 +49,43 @@
   font-family: var(--font-display);
 }
 
-.font-mono-code {
-  font-family: var(--font-mono);
-}
-
 .text-balance {
   text-wrap: balance;
 }
 
-/* ============================================================================
-   Mixed Curvilinear Shapes: Soft Organic + Strict Sculpted Angular Geometry
-   ============================================================================ */
-
-/* Soft organic liquid curve — futuristic monolith */
-.shape-cosmic-soft {
-  border-radius: 32px 10px 36px 12px;
+/* Clean Authorial Aerospace Surfaces */
+.space-panel {
+  background: rgba(8, 17, 36, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.2);
 }
 
-/* Inverse sweeping wave curve */
-.shape-panel-wave {
-  border-radius: 12px 34px 12px 34px;
-}
-
-/* Soft asymmetric rounded capsule panel */
-.shape-cosmic-orb {
-  border-radius: 26px 26px 8px 26px;
-}
-
-/* Strict angled chamfered panel (pure border-friendly version via clip-path + border glow) */
-.shape-cosmic-strict {
-  clip-path: polygon(
-    18px 0%,
-    calc(100% - 6px) 0%,
-    100% 6px,
-    100% calc(100% - 18px),
-    calc(100% - 18px) 100%,
-    6px 100%,
-    0% calc(100% - 6px),
-    0% 18px
-  );
-}
-
-/* Strict angular frame wrapper for glowing chamfered outline */
-.strict-frame {
-  position: relative;
-  padding: 1.5px;
-  background: linear-gradient(135deg, #b6ff00 0%, #00f5ff 45%, #ff2a9d 100%);
-  clip-path: polygon(
-    20px 0%,
-    100% 0%,
-    100% calc(100% - 20px),
-    calc(100% - 20px) 100%,
-    0% 100%,
-    0% 20px
-  );
-}
-
-.strict-frame-cyan {
-  position: relative;
-  padding: 1.5px;
-  background: linear-gradient(135deg, #00f5ff 0%, #a855f7 65%, #ff2a9d 100%);
-  clip-path: polygon(
-    16px 0%,
-    100% 0%,
-    100% calc(100% - 16px),
-    calc(100% - 16px) 100%,
-    0% 100%,
-    0% 16px
-  );
-}
-
-.strict-frame-inner {
-  clip-path: polygon(
-    19px 0%,
-    100% 0%,
-    100% calc(100% - 19px),
-    calc(100% - 19px) 100%,
-    0% 100%,
-    0% 19px
-  );
-}
-
-.strict-frame-inner-sm {
-  clip-path: polygon(
-    15px 0%,
-    100% 0%,
-    100% calc(100% - 15px),
-    calc(100% - 15px) 100%,
-    0% 100%,
-    0% 15px
-  );
-}
-
-/* Soft fluid action button */
-.shape-btn-organic {
-  border-radius: 26px 8px 26px 8px;
-}
-
-/* Sweeping pill-arc action button */
-.shape-btn-arc {
-  border-radius: 999px 14px 999px 14px;
-}
-
-/* Strict chamfered tactical button */
-.shape-btn-strict {
-  clip-path: polygon(
-    12px 0%,
-    100% 0%,
-    100% calc(100% - 12px),
-    calc(100% - 12px) 100%,
-    0% 100%,
-    0% 12px
-  );
-}
-
-/* Curvilinear asymmetric option card */
-.shape-option-even {
-  border-radius: 24px 8px 20px 8px;
-}
-
-.shape-option-odd {
-  border-radius: 8px 24px 8px 20px;
-}
-
-/* Neon cosmic glows (subtle & crisp for legibility) */
-.glow-lime {
-  box-shadow: 0 0 22px rgba(182, 255, 0, 0.28), 0 8px 28px rgba(6, 3, 18, 0.55);
-}
-
-.glow-cyan {
-  box-shadow: 0 0 20px rgba(0, 245, 255, 0.25), 0 8px 26px rgba(6, 3, 18, 0.55);
-}
-
-.glow-magenta {
-  box-shadow: 0 0 22px rgba(255, 42, 157, 0.28), 0 8px 28px rgba(6, 3, 18, 0.55);
-}
-
-.glow-card {
-  box-shadow: 0 12px 36px rgba(4, 2, 14, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-/* Surface helpers */
-.cosmic-glass {
-  background: rgba(15, 9, 36, 0.84);
+.space-panel-elevated {
+  background: rgba(10, 21, 44, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow: 0 18px 42px rgba(2, 6, 18, 0.55);
 }
 
-.cosmic-glass-strong {
-  background: rgba(13, 8, 32, 0.94);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}
-
-/* Glowing orbital wave divider */
-.cosmic-divider {
-  height: 18px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='18' viewBox='0 0 120 18'%3E%3Cpath d='M0 9 Q15 1 30 9 T60 9 T90 9 T120 9' fill='none' stroke='%2300F5FF' stroke-opacity='0.55' stroke-width='1.5'/%3E%3Cpath d='M0 9 L6 4 L12 9 L6 14 Z M60 9 L66 4 L72 9 L66 14 Z' fill='%23B6FF00' fill-opacity='0.85'/%3E%3Ccircle cx='36' cy='9' r='2' fill='%23FF2A9D'/%3E%3Ccircle cx='96' cy='9' r='2' fill='%23FFE600'/%3E%3C/svg%3E");
+/* Refined divider inspired by celestial trajectory */
+.orbit-divider {
+  height: 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='16' viewBox='0 0 120 16'%3E%3Cpath d='M0 8 H120' stroke='%2338BDF8' stroke-opacity='0.22' stroke-width='1' stroke-dasharray='4 6'/%3E%3Ccircle cx='30' cy='8' r='2' fill='%2322D3EE' fill-opacity='0.75'/%3E%3Ccircle cx='90' cy='8' r='1.8' fill='%23F59E0B' fill-opacity='0.8'/%3E%3C/svg%3E");
   background-repeat: repeat-x;
   background-position: center;
 }
 
-/* Cosmic starfield twinkle */
-@keyframes twinkle {
+/* Subtle, calm cosmic motion */
+@keyframes star-drift {
   0%, 100% {
-    opacity: 0.35;
-    transform: scale(0.85);
+    opacity: 0.45;
+    transform: translateY(0px);
   }
   50% {
-    opacity: 1;
-    transform: scale(1.25);
+    opacity: 0.95;
+    transform: translateY(-2px);
   }
 }
 
@@ -230,47 +98,98 @@
   }
 }
 
-@keyframes drift-nebula {
+@keyframes ship-float {
   0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.65;
+    transform: translateY(0px);
   }
   50% {
-    transform: translate3d(2%, -2%, 0) scale(1.06);
-    opacity: 0.85;
+    transform: translateY(-7px);
   }
 }
 
-.animate-twinkle {
-  animation: twinkle var(--twinkle-dur, 4s) ease-in-out infinite;
-  animation-delay: var(--twinkle-delay, 0s);
+@keyframes mission-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+@keyframes meteor-pass {
+  0% {
+    opacity: 0;
+    transform: translate3d(-120px, -120px, 0) rotate(28deg);
+  }
+  8% {
+    opacity: 0.85;
+  }
+  20% {
+    opacity: 0;
+    transform: translate3d(110vw, 48vh, 0) rotate(28deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(110vw, 48vh, 0) rotate(28deg);
+  }
+}
+
+.animate-star-drift {
+  animation: star-drift var(--star-dur, 5s) ease-in-out infinite;
+  animation-delay: var(--star-delay, 0s);
 }
 
 .animate-orbit-slow {
-  animation: orbit-slow 90s linear infinite;
+  animation: orbit-slow 110s linear infinite;
 }
 
-.animate-drift-nebula {
-  animation: drift-nebula 18s ease-in-out infinite;
+.animate-ship-float {
+  animation: ship-float 5.5s ease-in-out infinite;
 }
 
-/* Dark cosmic custom scrollbar */
+.animate-mission-enter {
+  animation: mission-enter 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.shooting-meteor {
+  position: absolute;
+  top: 12%;
+  left: -8%;
+  width: 110px;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0) 0%, rgba(125, 211, 252, 0.9) 85%, #ffffff 100%);
+  border-radius: 999px;
+  opacity: 0;
+  animation: meteor-pass 14s linear infinite;
+}
+
+.shooting-meteor-delayed {
+  top: 28%;
+  width: 82px;
+  animation-duration: 19s;
+  animation-delay: 7s;
+  background: linear-gradient(90deg, rgba(251, 146, 60, 0) 0%, rgba(253, 224, 71, 0.85) 88%, #ffffff 100%);
+}
+
+/* Custom sleek deep-space scrollbar */
 ::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #080417;
+  background: #040812;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #b6ff00 0%, #00f5ff 55%, #ff2a9d 100%);
+  background: #1e3a5f;
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #b6ff00;
+  background: #38bdf8;
 }
 
 @media (prefers-reduced-motion: reduce) {

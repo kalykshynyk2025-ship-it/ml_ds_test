@@ -1,0 +1,8 @@
+export const SPACE_ASSETS = {
+  starshipHero:
+    './assets/aistudio/qhGm3185_FddyZjLHvz5mToDMmuxC6EgexReGnQudLXwJc6sDfVCdRJbZetcLK7kVQ4bJFPVECCMVFIieBA0s1dS2lCxYj1GPqKHoef2kPxrfeZsAMfahxxMfrSWsSvtwS1IS84Twvw_A83Waw-MA59mK7D8pq8dn8XOMuVKcHcjVcsl9uWtnLxm63PfsoRk_45c746f8.jpeg',
+  nebulaDeep:
+    './assets/aistudio/ZJSLCxqTFsG4Smik8Ugf2FvRc9kVFyl-JUVJOZwJ7PHZ-EdXC331q7Jc_fFMRrWSx4m1Yh9CL5HXeGjqy9FnNm1k8G-WrtIgqi93THVwY39cFTJPlVS7UOnMU3dDp377Bf35bKC5FAMjrbJGmuDJ7noJU8br6Cdifc5iQMXzTJQ_11828bce.jpeg',
+  ringedPlanet:
+    './assets/aistudio/oErB8KOlnNbxYY1SjDNGzCLeFsEKoHgVWaQAaQKHVpoyQWB8MqKbrN0aCSLbIKKUTZLWd15Nl2yK8coc7Yr2lUKIGiykCvZbpQzWoWv7hFuSNaakn2DTTAlqHK88zHVtF_AB57vScmD4BP4zkZJR9K9A07o6YA8YcsnejzwyuDk_a326079f.jpeg',
+} as const;

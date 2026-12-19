@@ -1,5 +1,6 @@
 import React from 'react';
 import { AppSection, GameState } from '../types/game';
+import { SpaceIcon, SpaceIconName } from './SpaceIcons';
 
 interface TopBarProps {
   activeSection: AppSection;
@@ -8,11 +9,11 @@ interface TopBarProps {
   onPrimaryAction: () => void;
 }
 
-const NAV_ITEMS: { id: AppSection; label: string }[] = [
-  { id: 'play', label: 'Игра' },
-  { id: 'atlas', label: 'Народы и земли' },
-  { id: 'codex', label: 'Справочник' },
-  { id: 'records', label: 'Рекорды' },
+const NAV_ITEMS: { id: AppSection; label: string; icon: SpaceIconName }[] = [
+  { id: 'play', label: 'Экспедиция', icon: 'planet' },
+  { id: 'atlas', label: 'Народы и земли', icon: 'galaxy' },
+  { id: 'codex', label: 'Справочник', icon: 'telescope' },
+  { id: 'records', label: 'Рекорды', icon: 'satellite' },
 ];
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -24,21 +25,22 @@ export const TopBar: React.FC<TopBarProps> = ({
   const isPlaying = activeSection === 'play' && (gameState === 'PLAYING' || gameState === 'PAUSED');
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#00F5FF]/25 bg-[#070317]/88 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-4 py-3.5 sm:px-6">
-        {/* Zone 1: Single text element wordmark */}
+    <header className="sticky top-0 z-30 border-b border-[#38BDF8]/18 bg-[#040812]/88 backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 sm:gap-8 px-4 py-3 sm:px-6">
+        {/* Zone 1: Brand Wordmark */}
         <button
           type="button"
           onClick={() => onNavigate('play')}
-          className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#B6FF00] whitespace-nowrap shrink-0 text-left transition-colors hover:text-[#00F5FF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]"
+          className="inline-flex items-center gap-2.5 font-display text-base sm:text-lg font-bold tracking-tight text-[#F1F5F9] whitespace-nowrap shrink-0 text-left transition-colors hover:text-[#38BDF8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#38BDF8]"
         >
-          Сказания о Данных
+          <SpaceIcon name="planetBlue" size={26} />
+          <span>Сказания о Данных</span>
         </button>
 
-        {/* Zone 2: 4 clean single-line text nav links */}
+        {/* Zone 2: 4 clean single-line nav links with OpenMoji-style space icons */}
         <nav
           aria-label="Основная навигация"
-          className="hidden md:flex items-center gap-7 text-sm font-semibold"
+          className="hidden md:flex items-center gap-6 text-sm font-medium"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
@@ -47,17 +49,18 @@ export const TopBar: React.FC<TopBarProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate(item.id)}
-                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00F5FF] ${
+                className={`relative inline-flex items-center gap-2 py-1 whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#38BDF8] ${
                   isActive
-                    ? 'text-[#00F5FF]'
-                    : 'text-[#C2C9E6] hover:text-[#B6FF00]'
+                    ? 'text-[#38BDF8] font-semibold'
+                    : 'text-[#CBD5E1] hover:text-[#F8FAFC]'
                 }`}
               >
-                {item.label}
+                <SpaceIcon name={item.icon} size={18} />
+                <span>{item.label}</span>
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[15px] h-[2px] bg-gradient-to-r from-[#B6FF00] via-[#00F5FF] to-[#FF2A9D]"
+                    className="absolute inset-x-0 -bottom-[14px] h-[2px] bg-[#38BDF8]"
                   />
                 )}
               </button>
@@ -70,9 +73,10 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             type="button"
             onClick={onPrimaryAction}
-            className="shape-btn-arc bg-[#B6FF00] px-5 py-2 text-xs sm:text-sm font-extrabold text-[#060312] whitespace-nowrap shrink-0 transition-all duration-150 hover:bg-[#00F5FF] glow-lime focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B6FF00]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#F59E0B] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-[#040812] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#FBBF24] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B]"
           >
-            {isPlaying ? 'Выйти в меню' : 'Начать тест'}
+            <SpaceIcon name={isPlaying ? 'station' : 'rocket'} size={18} />
+            <span>{isPlaying ? 'В меню' : 'Старт'}</span>
           </button>
         </div>
       </div>
@@ -80,7 +84,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       {/* Compact single-row mobile navigation */}
       <nav
         aria-label="Мобильная навигация"
-        className="flex md:hidden items-center gap-5 overflow-x-auto border-t border-[#2A1E52] px-4 py-2 text-xs font-semibold"
+        className="flex md:hidden items-center gap-4 overflow-x-auto border-t border-[#1E3A5F]/60 px-4 py-2 text-xs font-medium"
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activeSection === item.id;
@@ -89,11 +93,12 @@ export const TopBar: React.FC<TopBarProps> = ({
               key={item.id}
               type="button"
               onClick={() => onNavigate(item.id)}
-              className={`py-1 whitespace-nowrap shrink-0 ${
-                isActive ? 'text-[#B6FF00]' : 'text-[#C2C9E6]'
+              className={`inline-flex items-center gap-1.5 py-1 whitespace-nowrap shrink-0 ${
+                isActive ? 'text-[#38BDF8] font-semibold' : 'text-[#CBD5E1]'
               }`}
             >
-              {item.label}
+              <SpaceIcon name={item.icon} size={15} />
+              <span>{item.label}</span>
             </button>
           );
         })}

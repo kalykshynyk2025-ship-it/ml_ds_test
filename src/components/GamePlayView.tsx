@@ -15,6 +15,7 @@ import { REALM_MAP, REALMS } from '../data/realms';
 import { AnswerRecord, GameState, Question } from '../types/game';
 import { AnswerInsightModal } from './AnswerInsightModal';
 import { RealmEmblem } from './RealmEmblems';
+import { SpaceIcon } from './SpaceIcons';
 
 interface GamePlayViewProps {
   questions: Question[];
@@ -116,41 +117,41 @@ export const GamePlayView: React.FC<GamePlayViewProps> = ({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
-      {/* Compact Cosmic Game HUD */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#00F5FF]/25 pb-4">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-          <div>
-            <span className="text-[#A9B2D8]">Уровень </span>
-            <span className="font-mono font-bold text-[#00F5FF] tabular-nums">{level}</span>
+      {/* Compact Space Mission HUD */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#38BDF8]/20 pb-4">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm">
+          <div className="inline-flex items-center gap-1.5">
+            <SpaceIcon name="planet" size={18} />
+            <span className="text-[#94A3B8]">Орбита </span>
+            <span className="font-mono font-bold text-[#38BDF8] tabular-nums">{level}</span>
             {levelInfo && (
-              <span className="hidden sm:inline text-xs text-[#9BA4CC]">
-                {' '}
+              <span className="hidden sm:inline text-xs text-[#94A3B8]">
                 · {levelInfo.difficultyLabel}
               </span>
             )}
           </div>
           <div>
-            <span className="text-[#A9B2D8]">Вопрос </span>
-            <span className="font-mono font-bold text-[#F4F7FF] tabular-nums">
+            <span className="text-[#94A3B8]">Миссия </span>
+            <span className="font-mono font-bold text-[#F8FAFC] tabular-nums">
               {String(currentIndex + 1).padStart(2, '0')} / {String(questions.length).padStart(2, '0')}
             </span>
           </div>
           <div>
-            <span className="text-[#A9B2D8]">Счёт </span>
-            <span className="font-mono font-bold text-[#B6FF00] tabular-nums">
+            <span className="text-[#94A3B8]">Очки </span>
+            <span className="font-mono font-bold text-[#FBBF24] tabular-nums">
               {score.toLocaleString('ru-RU')}
             </span>
           </div>
           <div>
-            <span className="text-[#A9B2D8]">Серия </span>
-            <span className="font-mono font-bold text-[#FF2A9D] tabular-nums">{streak}</span>
+            <span className="text-[#94A3B8]">Серия </span>
+            <span className="font-mono font-bold text-[#2DD4BF] tabular-nums">{streak}</span>
           </div>
           {timed && (
             <div>
-              <span className="text-[#A9B2D8]">Время </span>
+              <span className="text-[#94A3B8]">Время </span>
               <span
                 className={`font-mono font-bold tabular-nums ${
-                  secondsLeft <= 120 ? 'text-[#FF2A9D]' : 'text-[#FFE600]'
+                  secondsLeft <= 120 ? 'text-[#FB923C]' : 'text-[#F8FAFC]'
                 }`}
               >
                 {formatTimer(secondsLeft)}
@@ -164,16 +165,16 @@ export const GamePlayView: React.FC<GamePlayViewProps> = ({
             type="button"
             onClick={onToggleSound}
             aria-label={soundEnabled ? 'Выключить звук' : 'Включить звук'}
-            className="inline-flex items-center gap-1.5 shape-btn-organic border border-[#3B2A75] bg-[#120A2D] px-3 py-1.5 text-xs font-semibold text-[#C2C9E6] transition-colors hover:border-[#00F5FF] hover:text-[#00F5FF]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E3A5F] bg-[#081329] px-3 py-1.5 text-xs font-medium text-[#CBD5E1] transition-colors hover:border-[#38BDF8] hover:text-[#F8FAFC]"
           >
             {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-            <span className="hidden sm:inline">{soundEnabled ? 'Звук вкл.' : 'Без звука'}</span>
+            <span className="hidden sm:inline">{soundEnabled ? 'Звук' : 'Без звука'}</span>
           </button>
 
           <button
             type="button"
             onClick={onTogglePause}
-            className="inline-flex items-center gap-1.5 shape-btn-strict border border-[#3B2A75] bg-[#120A2D] px-3.5 py-1.5 text-xs font-semibold text-[#C2C9E6] transition-colors hover:border-[#B6FF00] hover:text-[#B6FF00]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E3A5F] bg-[#081329] px-3 py-1.5 text-xs font-medium text-[#CBD5E1] transition-colors hover:border-[#F59E0B] hover:text-[#FBBF24]"
           >
             {gameState === 'PAUSED' ? (
               <>
@@ -190,36 +191,52 @@ export const GamePlayView: React.FC<GamePlayViewProps> = ({
         </div>
       </div>
 
-      {/* Toxic Plasma Progress Bar */}
-      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#19103B]">
-        <div
-          className="h-full bg-gradient-to-r from-[#00F5FF] via-[#B6FF00] to-[#FF2A9D] transition-all duration-200"
-          style={{ width: `${progressPercent}%` }}
-        />
+      {/* Visual Orbital Progress Trajectory with Moving Rocket */}
+      <div className="relative mt-5 mb-2">
+        <div className="flex items-center justify-between text-[11px] font-medium text-[#94A3B8] mb-1.5">
+          <span>Прогресс экспедиции</span>
+          <span className="font-mono text-[#38BDF8] tabular-nums">{progressPercent}%</span>
+        </div>
+        <div className="relative h-2 w-full rounded-full bg-[#0E1E3A]">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[#0284C7] via-[#22D3EE] to-[#F59E0B] transition-all duration-300"
+            style={{ width: `${progressPercent}%` }}
+          />
+          <div
+            className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-300"
+            style={{ left: `${Math.max(2, Math.min(98, progressPercent))}%` }}
+          >
+            <SpaceIcon name="rocket" size={24} className="rotate-45" />
+          </div>
+        </div>
       </div>
 
       {gameState === 'PAUSED' ? (
-        <div className="mt-8 shape-cosmic-soft border border-[#00F5FF]/40 cosmic-glass p-8 text-center glow-cyan">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F4F7FF]">
+        <div className="mt-8 rounded-3xl space-panel-elevated p-8 text-center">
+          <div className="flex justify-center mb-3">
+            <SpaceIcon name="astronaut" size={52} />
+          </div>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F8FAFC]">
             Экспедиция на паузе
           </h2>
-          <p className="mt-2 text-sm text-[#C2C9E6]">
+          <p className="mt-2 text-sm text-[#CBD5E1]">
             {timed
-              ? 'Таймер остановлен. Вы можете отдохнуть и вернуться к вопросу.'
-              : 'Вы можете продолжить в любой момент.'}
+              ? 'Таймер остановлен. Можно отдохнуть и вернуться к заданию.'
+              : 'Продолжайте, когда будете готовы.'}
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={onTogglePause}
-              className="shape-btn-arc bg-[#B6FF00] px-6 py-3 text-sm font-extrabold text-[#060312] transition-colors hover:bg-[#00F5FF]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#F59E0B] px-6 py-3 text-sm font-bold text-[#040812] transition-colors hover:bg-[#FBBF24]"
             >
-              Продолжить тест
+              <SpaceIcon name="rocket" size={18} />
+              <span>Продолжить миссию</span>
             </button>
             <button
               type="button"
               onClick={onExitToMenu}
-              className="shape-btn-strict border border-[#3B2A75] bg-[#140B33] px-6 py-3 text-sm font-bold text-[#F4F7FF] transition-colors hover:border-[#FF2A9D]"
+              className="rounded-xl border border-[#1E3A5F] bg-[#0B1730] px-6 py-3 text-sm font-semibold text-[#F8FAFC] transition-colors hover:border-[#38BDF8]"
             >
               Выйти в меню
             </button>
@@ -228,15 +245,18 @@ export const GamePlayView: React.FC<GamePlayViewProps> = ({
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <div className="shape-cosmic-soft border border-[#3B2A75] cosmic-glass p-5 sm:p-8 glow-card">
-              {/* Realm & Topic Attribution */}
-              <div className="flex items-center gap-4 border-b border-[#2C1F5C] pb-5">
-                <div className="shrink-0 shape-cosmic-strict border border-[#3E2C7A] bg-[#150C38] p-2">
+            <div
+              key={question.id}
+              className="animate-mission-enter rounded-3xl space-panel-elevated p-5 sm:p-8"
+            >
+              {/* Realm & Mission Header */}
+              <div className="flex items-center gap-4 border-b border-[#1E3A5F]/70 pb-5">
+                <div className="shrink-0 rounded-2xl border border-[#1E3A5F] bg-[#050C1B] p-2">
                   <RealmEmblem realmId={realm.id} color={realm.accentHex} size={42} />
                 </div>
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-[#A9B2D8]">
-                    <span className="font-bold" style={{ color: realm.accentHex }}>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-[#94A3B8]">
+                    <span className="font-semibold" style={{ color: realm.accentHex }}>
                       {realm.name}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -246,65 +266,67 @@ export const GamePlayView: React.FC<GamePlayViewProps> = ({
                     {question.fromSourceTest && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="text-[#B6FF00]">Из базового теста</span>
+                        <span className="text-[#FBBF24]">Из базового теста</span>
                       </>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-[#C2C9E6] leading-relaxed">{realm.loreSummary}</p>
+                  <p className="mt-1 text-xs text-[#CBD5E1] leading-relaxed">{realm.loreSummary}</p>
                 </div>
               </div>
 
-              <h2 className="mt-6 text-lg font-bold leading-snug text-[#F4F7FF] sm:text-2xl text-balance">
-                {question.prompt}
-              </h2>
+              <div className="mt-6 flex items-start gap-3">
+                <SpaceIcon name="comet" size={26} className="mt-0.5 hidden sm:block" />
+                <h2 className="text-lg font-bold leading-snug text-[#F8FAFC] sm:text-2xl text-balance">
+                  {question.prompt}
+                </h2>
+              </div>
 
               {question.codeSnippet && (
-                <pre className="mt-4 overflow-x-auto shape-cosmic-strict border border-[#00F5FF]/35 bg-[#060312] p-4 font-mono text-xs sm:text-sm leading-relaxed text-[#B6FF00]">
+                <pre className="mt-4 overflow-x-auto rounded-2xl border border-[#1E3A5F] bg-[#030710] p-4 font-mono text-xs sm:text-sm leading-relaxed text-[#7DD3FC]">
                   <code>{question.codeSnippet}</code>
                 </pre>
               )}
 
-              <p className="mt-4 text-xs text-[#9BA4CC]">
-                Нажмите «Не понял» на любом варианте, чтобы увидеть объяснение простыми словами,
-                примеры из бизнеса, иммерсивного театра и культуры.
+              <p className="mt-4 text-xs text-[#94A3B8]">
+                Выберите вариант ответа или нажмите «Не понял» для простого разбора с примерами из
+                бизнеса, театра и культуры.
               </p>
 
-              {/* Options with per-answer interactive "Не понял" & post-answer click inspection */}
+              {/* Options List */}
               <div className="mt-3 space-y-3" role="radiogroup" aria-label="Варианты ответа">
                 {question.options.map((opt, idx) => {
                   const isSelected = isSubmitted
                     ? existingAnswer?.selectedIndex === idx
                     : selectedOption === idx;
                   const isCorrectOption = idx === question.correctIndex;
-                  const shapeClass = idx % 2 === 0 ? 'shape-option-even' : 'shape-option-odd';
 
                   let rowClasses =
-                    'border-[#35256E] bg-[#120A2F]/90 hover:border-[#00F5FF] hover:bg-[#190E40] text-[#F4F7FF]';
-                  let markerClasses = 'border-[#4D3A94] text-[#00F5FF] bg-[#0B0620]';
+                    'border-[#1E3A5F] bg-[#071124]/90 hover:border-[#38BDF8] hover:bg-[#0D1F40] text-[#F1F5F9]';
+                  let markerClasses = 'border-[#2D507A] text-[#38BDF8] bg-[#040914]';
 
                   if (!isSubmitted && isSelected) {
                     rowClasses =
-                      'border-[#B6FF00] bg-[#B6FF00]/12 text-[#F4F7FF] ring-1 ring-[#B6FF00] glow-lime';
-                    markerClasses = 'border-[#B6FF00] bg-[#B6FF00] text-[#060312]';
+                      'border-[#38BDF8] bg-[#0E294D] text-[#F8FAFC] ring-1 ring-[#38BDF8]/50';
+                    markerClasses = 'border-[#38BDF8] bg-[#38BDF8] text-[#040812]';
                   } else if (isSubmitted) {
                     if (isCorrectOption) {
                       rowClasses =
-                        'border-[#B6FF00] bg-[#B6FF00]/14 text-[#F3FFD6] hover:bg-[#B6FF00]/20';
-                      markerClasses = 'border-[#B6FF00] bg-[#B6FF00] text-[#060312]';
+                        'border-[#14B8A6] bg-[#0B2E31] text-[#CCFBF1] hover:bg-[#0E3A3E]';
+                      markerClasses = 'border-[#2DD4BF] bg-[#2DD4BF] text-[#040812]';
                     } else if (isSelected && !isCorrectOption) {
                       rowClasses =
-                        'border-[#FF2A9D] bg-[#FF2A9D]/14 text-[#FFD6EC] hover:bg-[#FF2A9D]/20';
-                      markerClasses = 'border-[#FF2A9D] bg-[#FF2A9D] text-[#060312]';
+                        'border-[#FB923C] bg-[#3A1C12] text-[#FFEDD5] hover:bg-[#472216]';
+                      markerClasses = 'border-[#FB923C] bg-[#FB923C] text-[#040812]';
                     } else {
                       rowClasses =
-                        'border-[#2D205A] bg-[#0C0720]/80 text-[#B8C1E8] hover:border-[#00F5FF]/70 hover:text-[#F4F7FF]';
+                        'border-[#172C49] bg-[#060E1E]/80 text-[#94A3B8] hover:border-[#38BDF8]/60 hover:text-[#E2E8F0]';
                     }
                   }
 
                   return (
                     <div
                       key={idx}
-                      className={`flex min-h-[58px] w-full items-center justify-between gap-2 ${shapeClass} border px-3 py-2.5 sm:px-4 transition-all duration-150 ${rowClasses}`}
+                      className={`flex min-h-[58px] w-full items-center justify-between gap-2 rounded-2xl border px-3 py-2.5 sm:px-4 transition-all duration-150 ${rowClasses}`}
                     >
                       <button
                         type="button"
@@ -315,27 +337,27 @@ export const GamePlayView: React.FC<GamePlayViewProps> = ({
                             setInsightOptionIndex(idx);
                           }
                         }}
-                        className="flex flex-1 items-center gap-3.5 text-left min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B6FF00]"
+                        className="flex flex-1 items-center gap-3.5 text-left min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
                       >
                         <span
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center shape-btn-strict border font-mono text-xs font-extrabold ${markerClasses}`}
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-bold ${markerClasses}`}
                         >
                           {OPTION_LETTERS[idx]}
                         </span>
-                        <span className="text-sm sm:text-[15px] font-semibold leading-snug">
+                        <span className="text-sm sm:text-[15px] font-medium leading-snug">
                           {opt}
                         </span>
                       </button>
 
                       <div className="flex shrink-0 items-center gap-2">
                         {isSubmitted && isCorrectOption && (
-                          <span className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-[#B6FF00]">
+                          <span className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[#2DD4BF]">
                             <CheckCircle2 className="h-4 w-4" />
                             <span>Верно</span>
                           </span>
                         )}
                         {isSubmitted && isSelected && !isCorrectOption && (
-                          <span className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-[#FF2A9D]">
+                          <span className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[#FB923C]">
                             <XCircle className="h-4 w-4" />
                             <span>Ошибка</span>
                           </span>
@@ -347,7 +369,7 @@ export const GamePlayView: React.FC<GamePlayViewProps> = ({
                             e.stopPropagation();
                             setInsightOptionIndex(idx);
                           }}
-                          className="inline-flex items-center gap-1 shape-btn-organic border border-[#00F5FF]/45 bg-[#08041A] px-2.5 py-1.5 text-[11px] font-bold text-[#00F5FF] whitespace-nowrap transition-colors hover:border-[#FFE600] hover:bg-[#FFE600] hover:text-[#060312] focus-visible:outline-2 focus-visible:outline-[#00F5FF]"
+                          className="inline-flex items-center gap-1 rounded-xl border border-[#2A4C78] bg-[#040B1A] px-2.5 py-1.5 text-[11px] font-semibold text-[#7DD3FC] whitespace-nowrap transition-colors hover:border-[#F59E0B] hover:bg-[#F59E0B] hover:text-[#040812]"
                         >
                           <HelpCircle className="h-3.5 w-3.5" />
                           <span>Не понял</span>
@@ -364,14 +386,14 @@ export const GamePlayView: React.FC<GamePlayViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setHintRevealed(true)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FFE600] hover:text-[#B6FF00] transition-colors"
+                      className="inline-flex items-center gap-2 text-xs font-semibold text-[#FBBF24] hover:text-[#FDE68A] transition-colors"
                     >
-                      <HelpCircle className="h-4 w-4" />
+                      <SpaceIcon name="ufo" size={18} />
                       <span>Открыть подсказку хранителя (−25% к баллам за вопрос)</span>
                     </button>
                   ) : (
-                    <div className="shape-panel-wave border border-[#FFE600]/45 bg-[#FFE600]/[0.08] px-4 py-3 text-xs sm:text-sm text-[#FFF6B8] leading-relaxed">
-                      <span className="font-bold text-[#FFE600]">
+                    <div className="rounded-2xl border border-[#F59E0B]/40 bg-[#F59E0B]/[0.08] px-4 py-3 text-xs sm:text-sm text-[#FEF3C7] leading-relaxed">
+                      <span className="font-bold text-[#FBBF24]">
                         Подсказка ({realm.guardian}):{' '}
                       </span>
                       {question.mythHint}
@@ -382,43 +404,43 @@ export const GamePlayView: React.FC<GamePlayViewProps> = ({
 
               {isSubmitted && existingAnswer && (
                 <div
-                  className={`mt-6 shape-panel-wave border p-4 sm:p-5 ${
+                  className={`mt-6 rounded-2xl border p-4 sm:p-5 ${
                     existingAnswer.isCorrect
-                      ? 'border-[#B6FF00]/55 bg-[#B6FF00]/[0.08]'
-                      : 'border-[#FF2A9D]/55 bg-[#FF2A9D]/[0.08]'
+                      ? 'border-[#14B8A6]/55 bg-[#0A292C]/80'
+                      : 'border-[#FB923C]/55 bg-[#311810]/80'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-sm font-bold">
                       {existingAnswer.isCorrect ? (
                         <>
-                          <CheckCircle2 className="h-4 w-4 text-[#B6FF00]" />
-                          <span className="text-[#B6FF00]">Точный ответ</span>
+                          <CheckCircle2 className="h-4 w-4 text-[#2DD4BF]" />
+                          <span className="text-[#2DD4BF]">Миссия выполнена верно</span>
                         </>
                       ) : existingAnswer.selectedIndex === null ? (
                         <>
-                          <SkipForward className="h-4 w-4 text-[#FFE600]" />
-                          <span className="text-[#FFE600]">Вопрос пропущен</span>
+                          <SkipForward className="h-4 w-4 text-[#FBBF24]" />
+                          <span className="text-[#FBBF24]">Задание пропущено</span>
                         </>
                       ) : (
                         <>
-                          <XCircle className="h-4 w-4 text-[#FF2A9D]" />
-                          <span className="text-[#FF2A9D]">Ответ неверный</span>
+                          <XCircle className="h-4 w-4 text-[#FB923C]" />
+                          <span className="text-[#FB923C]">Курс выбран неверно</span>
                         </>
                       )}
                     </div>
-                    <span className="font-mono text-xs font-bold text-[#F4F7FF] tabular-nums">
-                      +{existingAnswer.pointsEarned} баллов
+                    <span className="font-mono text-xs font-bold text-[#F8FAFC] tabular-nums">
+                      +{existingAnswer.pointsEarned} очков
                     </span>
                   </div>
-                  <p className="mt-2 text-sm leading-relaxed text-[#E4EAFF]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#E2E8F0]">
                     {question.explanation}
                   </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  <div className="mt-4">
                     <button
                       type="button"
                       onClick={() => setInsightOptionIndex(question.correctIndex)}
-                      className="inline-flex items-center gap-1.5 shape-btn-arc bg-[#FFE600] px-4 py-2 text-xs font-extrabold text-[#060312] transition-colors hover:bg-[#B6FF00]"
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#F59E0B] px-4 py-2 text-xs font-bold text-[#040812] transition-colors hover:bg-[#FBBF24]"
                     >
                       <HelpCircle className="h-3.5 w-3.5" />
                       <span>Не понял — разобрать просто, для бизнеса и театра</span>
@@ -427,13 +449,13 @@ export const GamePlayView: React.FC<GamePlayViewProps> = ({
                 </div>
               )}
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#2C1F5C] pt-5">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#1E3A5F]/70 pt-5">
                 {!isSubmitted ? (
                   <>
                     <button
                       type="button"
                       onClick={() => onSubmitAnswer(null, hintRevealed)}
-                      className="inline-flex items-center gap-1.5 shape-btn-strict border border-[#3B2A75] bg-[#140B33] px-4 py-2.5 text-sm font-semibold text-[#C2C9E6] transition-colors hover:border-[#FFE600] hover:text-[#FFE600]"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E3A5F] bg-[#081329] px-4 py-2.5 text-sm font-medium text-[#CBD5E1] transition-colors hover:border-[#38BDF8] hover:text-[#F8FAFC]"
                     >
                       <SkipForward className="h-4 w-4" />
                       <span>Пропустить</span>
@@ -447,22 +469,23 @@ export const GamePlayView: React.FC<GamePlayViewProps> = ({
                           onSubmitAnswer(selectedOption, hintRevealed);
                         }
                       }}
-                      className="shape-btn-arc bg-[#B6FF00] px-7 py-2.5 text-sm font-extrabold text-[#060312] transition-all hover:bg-[#00F5FF] glow-lime disabled:cursor-not-allowed disabled:bg-[#2A204C] disabled:text-[#7E87AE] disabled:shadow-none"
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#F59E0B] px-6 py-2.5 text-sm font-bold text-[#040812] transition-colors hover:bg-[#FBBF24] disabled:cursor-not-allowed disabled:bg-[#1E293B] disabled:text-[#64748B]"
                     >
-                      Ответить
+                      <SpaceIcon name="rocket" size={18} />
+                      <span>Ответить</span>
                     </button>
                   </>
                 ) : (
                   <div className="flex w-full items-center justify-between gap-3">
-                    <span className="hidden sm:inline text-xs text-[#A9B2D8]">
+                    <span className="hidden sm:inline text-xs text-[#94A3B8]">
                       Enter — дальше · Клик по варианту — подробный разбор
                     </span>
                     <button
                       type="button"
                       onClick={onNextQuestion}
-                      className="ml-auto inline-flex items-center gap-2 shape-btn-arc bg-[#00F5FF] px-6 py-2.5 text-sm font-extrabold text-[#060312] transition-colors hover:bg-[#B6FF00] glow-cyan"
+                      className="ml-auto inline-flex items-center gap-2 rounded-xl bg-[#38BDF8] px-6 py-2.5 text-sm font-bold text-[#040812] transition-colors hover:bg-[#7DD3FC]"
                     >
-                      <span>{isLast ? 'Завершить тест' : 'Следующий вопрос'}</span>
+                      <span>{isLast ? 'Завершить экспедицию' : 'Следующая миссия'}</span>
                       <ArrowRight className="h-4 w-4" />
                     </button>
                   </div>
@@ -472,37 +495,42 @@ export const GamePlayView: React.FC<GamePlayViewProps> = ({
           </div>
 
           <aside className="lg:col-span-4">
-            <div className="shape-panel-wave border border-[#3B2A75] cosmic-glass p-5 glow-card">
-              <h3 className="font-display text-base font-bold text-[#F4F7FF]">
-                Маршрут по землям
-              </h3>
-              <p className="mt-1 text-xs text-[#A9B2D8]">
-                Уровень {level} · {questions.length} вопросов
-              </p>
+            <div className="rounded-3xl space-panel p-5">
+              <div className="flex items-center gap-2.5">
+                <SpaceIcon name="satellite" size={24} />
+                <div>
+                  <h3 className="font-display text-sm font-bold text-[#F8FAFC]">
+                    Карта полёта
+                  </h3>
+                  <p className="text-xs text-[#94A3B8]">
+                    Орбита {level} · {questions.length} заданий
+                  </p>
+                </div>
+              </div>
 
               <div className="mt-4 grid grid-cols-5 gap-2">
                 {questions.map((q, i) => {
                   const ans = answers.find((a) => a.questionId === q.id);
                   const isCurrent = i === currentIndex;
-                  let cellStyle = 'border-[#33236B] bg-[#0B0620] text-[#9BA4CC]';
+                  let cellStyle = 'border-[#1E3A5F] bg-[#060E1F] text-[#94A3B8]';
                   if (ans) {
                     if (ans.isCorrect) {
-                      cellStyle = 'border-[#B6FF00] bg-[#B6FF00] text-[#060312]';
+                      cellStyle = 'border-[#2DD4BF] bg-[#14B8A6] text-[#040812]';
                     } else if (ans.selectedIndex === null) {
-                      cellStyle = 'border-[#FFE600] bg-[#FFE600]/25 text-[#FFE600]';
+                      cellStyle = 'border-[#F59E0B] bg-[#F59E0B]/20 text-[#FBBF24]';
                     } else {
-                      cellStyle = 'border-[#FF2A9D] bg-[#FF2A9D] text-[#060312]';
+                      cellStyle = 'border-[#FB923C] bg-[#FB923C] text-[#040812]';
                     }
                   } else if (isCurrent) {
                     cellStyle =
-                      'border-[#00F5FF] bg-[#00F5FF]/20 text-[#00F5FF] ring-2 ring-[#00F5FF]/35';
+                      'border-[#38BDF8] bg-[#38BDF8]/20 text-[#38BDF8] ring-2 ring-[#38BDF8]/30';
                   }
 
                   return (
                     <div
                       key={q.id}
                       title={`${REALM_MAP[q.realmId].name} · ${q.topicName}`}
-                      className={`flex h-9 items-center justify-center shape-btn-strict border font-mono text-xs font-extrabold tabular-nums ${cellStyle}`}
+                      className={`flex h-9 items-center justify-center rounded-lg border font-mono text-xs font-bold tabular-nums ${cellStyle}`}
                     >
                       {i + 1}
                     </div>
@@ -510,8 +538,10 @@ export const GamePlayView: React.FC<GamePlayViewProps> = ({
                 })}
               </div>
 
-              <div className="mt-6 border-t border-[#2C1F5C] pt-4">
-                <div className="text-xs font-bold text-[#00F5FF] mb-3">Народы в этом круге</div>
+              <div className="mt-6 border-t border-[#1E3A5F]/70 pt-4">
+                <div className="text-xs font-semibold text-[#38BDF8] mb-3">
+                  Миры на маршруте
+                </div>
                 <div className="space-y-1.5 max-h-[260px] overflow-y-auto pr-1">
                   {REALMS.filter((r) => questions.some((q) => q.realmId === r.id)).map((r) => {
                     const realmQs = questions.filter((q) => q.realmId === r.id);
@@ -524,22 +554,22 @@ export const GamePlayView: React.FC<GamePlayViewProps> = ({
                     return (
                       <div
                         key={r.id}
-                        className={`flex items-center justify-between shape-btn-organic px-2.5 py-2 text-xs ${
+                        className={`flex items-center justify-between rounded-xl px-2.5 py-2 text-xs ${
                           isActiveRealm
-                            ? 'bg-[#1D1342] font-bold text-[#F4F7FF] border border-[#00F5FF]/40'
-                            : 'text-[#B8C1E8]'
+                            ? 'bg-[#0F2344] font-semibold text-[#F8FAFC] border border-[#38BDF8]/35'
+                            : 'text-[#CBD5E1]'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <RealmEmblem
                             realmId={r.id}
                             color={r.accentHex}
-                            size={22}
+                            size={20}
                             className="shrink-0"
                           />
                           <span className="truncate">{r.name}</span>
                         </div>
-                        <span className="font-mono tabular-nums shrink-0 text-[11px] text-[#B6FF00]">
+                        <span className="font-mono tabular-nums shrink-0 text-[11px] text-[#2DD4BF]">
                           {correctInRealm}/{realmQs.length}
                         </span>
                       </div>

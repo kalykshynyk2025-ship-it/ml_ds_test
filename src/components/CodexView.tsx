@@ -5,6 +5,7 @@ import { QUESTIONS } from '../data/questions';
 import { REALM_MAP, TOPIC_LABELS } from '../data/realms';
 import { Question, TopicId } from '../types/game';
 import { AnswerInsightModal } from './AnswerInsightModal';
+import { SpaceIcon } from './SpaceIcons';
 
 const OPTION_LETTERS = ['А', 'Б', 'В', 'Г'];
 
@@ -44,24 +45,25 @@ export const CodexView: React.FC = () => {
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="max-w-3xl">
-        <p className="text-xs font-semibold text-[#00F5FF]">
-          Учебный справочник · {QUESTIONS.length} вопросов по 12 уровням сложности
-        </p>
-        <h1 className="mt-2 font-display text-2xl font-extrabold text-[#F4F7FF] sm:text-4xl text-balance">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#38BDF8]">
+          <SpaceIcon name="telescope" size={20} />
+          <span>Бортовой справочник · {QUESTIONS.length} заданий по 12 уровням</span>
+        </div>
+        <h1 className="mt-2 font-display text-2xl font-extrabold text-[#F8FAFC] sm:text-4xl text-balance">
           Справочник аналитика данных
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-[#C9D0EE]">
-          Нажимайте на любой из 4 вариантов ответа или кнопку «Не понял», чтобы открыть простое
-          объяснение, применение в бизнесе и жизни, идеи для иммерсивного театра и продвижения
-          культур народов России.
+        <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1]">
+          Нажимайте на любой вариант ответа или кнопку «Не понял», чтобы увидеть простое объяснение,
+          применение в бизнесе и жизни, идеи для иммерсивного театра и продвижения культур народов
+          России.
         </p>
       </div>
 
-      {/* Level + Topic + Search Toolbar */}
+      {/* Filter Toolbar */}
       <div className="mt-6 flex flex-col gap-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <label htmlFor="codex-level-select" className="text-xs font-bold text-[#00F5FF]">
+            <label htmlFor="codex-level-select" className="text-xs font-semibold text-[#38BDF8]">
               Уровень:
             </label>
             <select
@@ -70,7 +72,7 @@ export const CodexView: React.FC = () => {
               onChange={(e) =>
                 setLevelFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))
               }
-              className="shape-btn-strict border border-[#3B2A75] bg-[#120A2D] px-3.5 py-2 text-sm font-semibold text-[#F4F7FF] focus:border-[#B6FF00] focus:outline-none"
+              className="rounded-xl border border-[#1E3A5F] bg-[#071124] px-3.5 py-2 text-sm font-medium text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none"
             >
               <option value="all">Все уровни (360 вопросов)</option>
               {LEVELS_META.map((lvl) => (
@@ -82,19 +84,19 @@ export const CodexView: React.FC = () => {
           </div>
 
           <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#00F5FF]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#38BDF8]" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Поиск по темам и словам..."
-              className="w-full shape-btn-organic border border-[#3B2A75] bg-[#120A2D] py-2 pl-9 pr-3 text-sm text-[#F4F7FF] placeholder:text-[#848DB8] focus:border-[#B6FF00] focus:outline-none"
+              className="w-full rounded-xl border border-[#1E3A5F] bg-[#071124] py-2 pl-9 pr-3 text-sm text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#38BDF8] focus:outline-none"
             />
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1 shape-cosmic-soft border border-[#33236B] bg-[#0B0620] p-1">
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#1E3A5F] bg-[#060E1F] p-1">
             {TOPIC_FILTERS.map((tab) => {
               const active = topicFilter === tab.id;
               return (
@@ -102,10 +104,10 @@ export const CodexView: React.FC = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => setTopicFilter(tab.id)}
-                  className={`shape-btn-organic px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                     active
-                      ? 'bg-[#B6FF00] text-[#060312]'
-                      : 'text-[#C2C9E6] hover:text-[#F4F7FF]'
+                      ? 'bg-[#38BDF8] text-[#040812]'
+                      : 'text-[#CBD5E1] hover:text-[#F8FAFC]'
                   }`}
                 >
                   {tab.label}
@@ -113,7 +115,7 @@ export const CodexView: React.FC = () => {
               );
             })}
           </div>
-          <span className="text-xs font-bold text-[#FFE600] tabular-nums">
+          <span className="text-xs font-semibold text-[#FBBF24] tabular-nums">
             Показано: {filteredQuestions.length}
           </span>
         </div>
@@ -122,23 +124,18 @@ export const CodexView: React.FC = () => {
       {/* Question Cards List */}
       <div className="mt-6 space-y-4">
         {filteredQuestions.length === 0 ? (
-          <div className="shape-cosmic-soft border border-[#35256E] cosmic-glass p-8 text-center text-sm text-[#C2C9E6]">
+          <div className="rounded-2xl space-panel p-8 text-center text-sm text-[#CBD5E1]">
             По вашему запросу ничего не найдено. Попробуйте выбрать «Все уровни» или изменить
             запрос.
           </div>
         ) : (
-          filteredQuestions.map((q, idx) => {
+          filteredQuestions.map((q) => {
             const realm = REALM_MAP[q.realmId];
             const lvl = LEVEL_META_MAP[q.level];
             return (
-              <article
-                key={q.id}
-                className={`${
-                  idx % 2 === 0 ? 'shape-cosmic-soft' : 'shape-panel-wave'
-                } border border-[#35256E] cosmic-glass p-5 sm:p-6 glow-card`}
-              >
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#A9B2D8]">
-                  <span className="font-mono font-bold text-[#00F5FF] tabular-nums">
+              <article key={q.id} className="rounded-2xl space-panel p-5 sm:p-6">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#94A3B8]">
+                  <span className="font-mono font-bold text-[#38BDF8] tabular-nums">
                     Ур. {q.level} · #{q.numberInExam}
                   </span>
                   <span aria-hidden="true">·</span>
@@ -152,15 +149,15 @@ export const CodexView: React.FC = () => {
                   {q.fromSourceTest && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span className="text-[#B6FF00]">Из базового теста</span>
+                      <span className="text-[#FBBF24]">Из базового теста</span>
                     </>
                   )}
                 </div>
 
-                <h2 className="mt-2 text-base sm:text-lg font-bold text-[#F4F7FF]">{q.prompt}</h2>
+                <h2 className="mt-2 text-base sm:text-lg font-bold text-[#F8FAFC]">{q.prompt}</h2>
 
                 {q.codeSnippet && (
-                  <pre className="mt-3 overflow-x-auto shape-cosmic-strict border border-[#00F5FF]/35 bg-[#060312] p-3.5 font-mono text-xs text-[#B6FF00]">
+                  <pre className="mt-3 overflow-x-auto rounded-xl border border-[#1E3A5F] bg-[#030710] p-3.5 font-mono text-xs text-[#7DD3FC]">
                     <code>{q.codeSnippet}</code>
                   </pre>
                 )}
@@ -173,10 +170,10 @@ export const CodexView: React.FC = () => {
                         key={optIdx}
                         type="button"
                         onClick={() => setModalTarget({ question: q, optionIndex: optIdx })}
-                        className={`flex items-center justify-between gap-2 shape-btn-organic border px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
+                        className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-colors ${
                           isRight
-                            ? 'border-[#B6FF00]/65 bg-[#B6FF00]/12 text-[#EAFFB0] hover:bg-[#B6FF00]/20'
-                            : 'border-[#33236B] bg-[#0C0720] text-[#C2C9E6] hover:border-[#00F5FF] hover:text-[#F4F7FF]'
+                            ? 'border-[#14B8A6]/60 bg-[#0A292C] text-[#CCFBF1] hover:bg-[#0D3539]'
+                            : 'border-[#1E3A5F] bg-[#060E1F] text-[#CBD5E1] hover:border-[#38BDF8] hover:text-[#F8FAFC]'
                         }`}
                       >
                         <span className="min-w-0">
@@ -185,18 +182,18 @@ export const CodexView: React.FC = () => {
                           </span>
                           {opt}
                         </span>
-                        <HelpCircle className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                        <HelpCircle className="h-3.5 w-3.5 shrink-0 opacity-75" />
                       </button>
                     );
                   })}
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#2E2060]">
-                  <p className="flex-1 text-sm leading-relaxed text-[#C9D0EE]">{q.explanation}</p>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#1E3A5F]/60">
+                  <p className="flex-1 text-sm leading-relaxed text-[#CBD5E1]">{q.explanation}</p>
                   <button
                     type="button"
                     onClick={() => setModalTarget({ question: q, optionIndex: q.correctIndex })}
-                    className="inline-flex items-center gap-1.5 shape-btn-arc bg-[#FFE600] px-4 py-1.5 text-xs font-extrabold text-[#060312] whitespace-nowrap transition-colors hover:bg-[#B6FF00]"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#F59E0B] px-3.5 py-1.5 text-xs font-bold text-[#040812] whitespace-nowrap transition-colors hover:bg-[#FBBF24]"
                   >
                     <HelpCircle className="h-3.5 w-3.5" />
                     <span>Не понял</span>

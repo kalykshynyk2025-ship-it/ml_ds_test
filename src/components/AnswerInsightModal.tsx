@@ -13,6 +13,7 @@ import {
 import { getAnswerInsight } from '../data/answerInsights';
 import { Question } from '../types/game';
 import { RealmEmblem } from './RealmEmblems';
+import { SpaceIcon } from './SpaceIcons';
 
 type InsightTab = 'all' | 'simple' | 'business' | 'theater' | 'culture';
 
@@ -67,32 +68,30 @@ export const AnswerInsightModal: React.FC<AnswerInsightModalProps> = ({
       aria-labelledby="insight-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
     >
-      {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#04020D]/80 backdrop-blur-md"
+        className="fixed inset-0 bg-[#02050B]/80 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Modal Surface (Soft Organic Outer Curve) */}
-      <div className="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden shape-cosmic-soft border border-[#00F5FF]/45 bg-[#0C0720]/96 glow-cyan">
+      <div className="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-[#38BDF8]/35 bg-[#071124]/96 shadow-2xl">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#2C1F5C] px-5 py-4 sm:px-7 sm:py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-[#1E3A5F] px-5 py-4 sm:px-7 sm:py-5">
           <div className="flex items-start gap-3.5 min-w-0">
-            <div className="shrink-0 shape-cosmic-strict border border-[#3A2875] bg-[#140B33] p-2">
+            <div className="shrink-0 rounded-2xl border border-[#1E3A5F] bg-[#040B1A] p-2">
               <RealmEmblem realmId={question.realmId} color={insight.realmAccent} size={36} />
             </div>
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-[#A9B2D8]">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-[#94A3B8]">
                 <span>{insight.realmName}</span>
                 <span aria-hidden="true">·</span>
                 <span>{question.topicName}</span>
                 <span aria-hidden="true">·</span>
-                <span>{insight.conceptTitle}</span>
+                <span className="text-[#38BDF8]">{insight.conceptTitle}</span>
               </div>
               <h2
                 id="insight-modal-title"
-                className="mt-1 font-display text-base sm:text-lg font-bold text-[#F4F7FF] leading-snug"
+                className="mt-1 font-display text-sm sm:text-lg font-bold text-[#F8FAFC] leading-snug"
               >
                 Вариант {insight.optionLetter}: «{insight.optionText}»
               </h2>
@@ -103,18 +102,16 @@ export const AnswerInsightModal: React.FC<AnswerInsightModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Закрыть разбор"
-            className="shrink-0 shape-btn-strict border border-[#3D2C7A] bg-[#170D3B] p-2 text-[#C2C9E6] transition-colors hover:border-[#FF2A9D] hover:text-[#FF2A9D] focus-visible:outline-2 focus-visible:outline-[#B6FF00]"
+            className="shrink-0 rounded-xl border border-[#1E3A5F] bg-[#0B1730] p-2 text-[#CBD5E1] transition-colors hover:border-[#FB923C] hover:text-[#FB923C]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Option Switcher (Jump between all 4 answers A/B/V/G) */}
-        <div className="border-b border-[#251952] bg-[#090418]/80 px-5 py-2.5 sm:px-7">
+        {/* Option Switcher & Tabs */}
+        <div className="border-b border-[#1E3A5F]/70 bg-[#050C1B] px-5 py-3 sm:px-7">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold text-[#9BA4CC] mr-1">
-              Выбрать ответ:
-            </span>
+            <span className="text-[11px] font-medium text-[#94A3B8] mr-1">Вариант:</span>
             {question.options.map((opt, idx) => {
               const active = idx === optionIndex;
               const isRight = idx === question.correctIndex;
@@ -124,10 +121,10 @@ export const AnswerInsightModal: React.FC<AnswerInsightModalProps> = ({
                   type="button"
                   onClick={() => setOptionIndex(idx)}
                   title={opt}
-                  className={`inline-flex items-center gap-1.5 shape-btn-organic px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-all ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
                     active
-                      ? 'bg-[#B6FF00] text-[#060312] glow-lime'
-                      : 'border border-[#33246A] bg-[#130A30] text-[#C2C9E6] hover:border-[#00F5FF] hover:text-[#F4F7FF]'
+                      ? 'bg-[#F59E0B] text-[#040812]'
+                      : 'border border-[#1E3A5F] bg-[#09152B] text-[#CBD5E1] hover:border-[#38BDF8] hover:text-[#F8FAFC]'
                   }`}
                 >
                   <span>{OPTION_LETTERS[idx]}</span>
@@ -139,7 +136,6 @@ export const AnswerInsightModal: React.FC<AnswerInsightModalProps> = ({
             })}
           </div>
 
-          {/* Section Filter Tabs */}
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {TABS.map((tab) => {
               const active = activeTab === tab.id;
@@ -148,10 +144,10 @@ export const AnswerInsightModal: React.FC<AnswerInsightModalProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`shape-btn-strict px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                     active
-                      ? 'bg-[#00F5FF] text-[#060312]'
-                      : 'bg-[#170D3B] text-[#B8C1E8] hover:bg-[#231554] hover:text-[#F4F7FF]'
+                      ? 'bg-[#38BDF8] text-[#040812]'
+                      : 'bg-[#0C1933] text-[#CBD5E1] hover:bg-[#142952] hover:text-[#F8FAFC]'
                   }`}
                 >
                   {tab.label}
@@ -163,96 +159,89 @@ export const AnswerInsightModal: React.FC<AnswerInsightModalProps> = ({
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6 space-y-4">
-          {/* Verdict / Status Callout */}
           <div
-            className={`shape-panel-wave border p-4 text-sm leading-relaxed ${
+            className={`rounded-2xl border p-4 text-sm leading-relaxed ${
               insight.verdictStatus === 'correct'
-                ? 'border-[#B6FF00]/60 bg-[#B6FF00]/10 text-[#EAFFB0]'
+                ? 'border-[#14B8A6]/50 bg-[#0A292C]/80 text-[#CCFBF1]'
                 : insight.verdictStatus === 'wrong'
-                  ? 'border-[#FF2A9D]/60 bg-[#FF2A9D]/10 text-[#FFC2E3]'
-                  : 'border-[#A855F7]/45 bg-[#A855F7]/10 text-[#DFD1FF]'
+                  ? 'border-[#FB923C]/50 bg-[#311810]/80 text-[#FFEDD5]'
+                  : 'border-[#8B5CF6]/40 bg-[#1B163A]/80 text-[#E0E7FF]'
             }`}
           >
             <div className="flex items-center gap-2 font-bold mb-1">
               {insight.verdictStatus === 'correct' ? (
                 <>
-                  <CheckCircle2 className="h-4 w-4 text-[#B6FF00] shrink-0" />
-                  <span className="text-[#B6FF00]">Правильный ответ</span>
+                  <CheckCircle2 className="h-4 w-4 text-[#2DD4BF] shrink-0" />
+                  <span className="text-[#2DD4BF]">Правильный ответ</span>
                 </>
               ) : insight.verdictStatus === 'wrong' ? (
                 <>
-                  <XCircle className="h-4 w-4 text-[#FF2A9D] shrink-0" />
-                  <span className="text-[#FF2A9D]">Неверный вариант для этого вопроса</span>
+                  <XCircle className="h-4 w-4 text-[#FB923C] shrink-0" />
+                  <span className="text-[#FB923C]">Неверный вариант для этого вопроса</span>
                 </>
               ) : (
                 <>
-                  <EyeOff className="h-4 w-4 text-[#C77DFF] shrink-0" />
-                  <span className="text-[#C77DFF]">Режим подсказки без спойлера</span>
+                  <EyeOff className="h-4 w-4 text-[#A78BFA] shrink-0" />
+                  <span className="text-[#A78BFA]">Справка без спойлера</span>
                 </>
               )}
             </div>
             <p>{insight.verdictExplanation}</p>
           </div>
 
-          {/* 1. Что это такое & Простыми словами (Не понял) */}
           {showBlock('simple') && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="shape-cosmic-soft border border-[#2F2260] bg-[#130B30]/90 p-5">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#00F5FF]">
+              <div className="rounded-2xl border border-[#1E3A5F] bg-[#0B1730] p-5">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#38BDF8]">
                   <BookOpen className="h-4 w-4 shrink-0" />
                   <span>Что это такое</span>
                 </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#E4EAFF]">{insight.whatIsIt}</p>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#E2E8F0]">{insight.whatIsIt}</p>
               </div>
 
-              <div className="shape-panel-wave border border-[#B6FF00]/45 bg-[#B6FF00]/[0.07] p-5">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#B6FF00]">
+              <div className="rounded-2xl border border-[#F59E0B]/40 bg-[#F59E0B]/[0.07] p-5">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#FBBF24]">
                   <HelpCircle className="h-4 w-4 shrink-0" />
                   <span>Не понял — простыми словами</span>
                 </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#F1FFD0]">
+                <p className="mt-2.5 text-sm leading-relaxed text-[#FEF3C7]">
                   {insight.simpleExplanation}
                 </p>
               </div>
             </div>
           )}
 
-          {/* 2. Как используется в бизнесе и жизни */}
           {showBlock('business') && (
-            <div className="strict-frame-cyan">
-              <div className="strict-frame-inner-sm bg-[#120A2D] p-5">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#FFE600]">
-                  <Briefcase className="h-4 w-4 shrink-0" />
-                  <span>Как используется в бизнесе и жизни</span>
-                </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#F4F7FF]">
-                  {insight.businessAndLife}
-                </p>
+            <div className="rounded-2xl border border-[#22D3EE]/35 bg-[#082032] p-5">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#22D3EE]">
+                <Briefcase className="h-4 w-4 shrink-0" />
+                <span>Как используется в бизнесе и жизни</span>
               </div>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#E0F2FE]">
+                {insight.businessAndLife}
+              </p>
             </div>
           )}
 
-          {/* 3. Иммерсивный театр народов России */}
           {showBlock('theater') && (
-            <div className="shape-cosmic-soft border border-[#FF2A9D]/45 bg-[#FF2A9D]/[0.07] p-5">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#FF2A9D]">
+            <div className="rounded-2xl border border-[#A78BFA]/35 bg-[#171336] p-5">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#C4B5FD]">
                 <Theater className="h-4 w-4 shrink-0" />
                 <span>Иммерсивный театр народов России ({insight.realmName})</span>
               </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#FFE3F2]">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#EDE9FE]">
                 {insight.immersiveTheater}
               </p>
             </div>
           )}
 
-          {/* 4. Продвижение культур народов России */}
           {showBlock('culture') && (
-            <div className="shape-panel-wave border border-[#00FF9C]/45 bg-[#00FF9C]/[0.07] p-5">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#00FF9C]">
+            <div className="rounded-2xl border border-[#14B8A6]/35 bg-[#09242B] p-5">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#2DD4BF]">
                 <Sparkles className="h-4 w-4 shrink-0" />
                 <span>Продвижение культур народов России ({insight.realmName})</span>
               </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#DCFFF0]">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#CCFBF1]">
                 {insight.culturalPromotion}
               </p>
             </div>
@@ -260,14 +249,17 @@ export const AnswerInsightModal: React.FC<AnswerInsightModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between gap-4 border-t border-[#2C1F5C] bg-[#090418]/90 px-5 py-3.5 sm:px-7">
-          <span className="text-xs text-[#9BA4CC] truncate">
-            Хранитель: {insight.realmGuardian} · {insight.realmSymbol}
-          </span>
+        <div className="flex items-center justify-between gap-4 border-t border-[#1E3A5F] bg-[#050C1B] px-5 py-3.5 sm:px-7">
+          <div className="flex items-center gap-2 text-xs text-[#94A3B8] truncate">
+            <SpaceIcon name="alien" size={20} />
+            <span className="truncate">
+              Хранитель: {insight.realmGuardian} · {insight.realmSymbol}
+            </span>
+          </div>
           <button
             type="button"
             onClick={onClose}
-            className="shape-btn-arc bg-[#B6FF00] px-5 py-2 text-xs font-extrabold text-[#060312] whitespace-nowrap transition-transform hover:scale-[1.03] hover:bg-[#C8FF38]"
+            className="rounded-xl bg-[#F59E0B] px-5 py-2 text-xs font-bold text-[#040812] whitespace-nowrap transition-colors hover:bg-[#FBBF24]"
           >
             Понятно, вернуться
           </button>

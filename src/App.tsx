@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AtlasView } from './components/AtlasView';
 import { CodexView } from './components/CodexView';
 import { GamePlayView } from './components/GamePlayView';
+import { MiniCoursesView } from './components/MiniCoursesView';
 import { RecordsView } from './components/RecordsView';
 import { SpaceBackdrop } from './components/SpaceBackdrop';
 import { SummaryView } from './components/SummaryView';
@@ -361,6 +362,27 @@ export default function App() {
     }
   };
 
+  const handleToggleLessonComplete = (lessonId: string, forceComplete?: boolean) => {
+    setProgress((prev) => {
+      const current = new Set(prev.completedLessonIds ?? []);
+      if (forceComplete === true) {
+        current.add(lessonId);
+      } else if (forceComplete === false) {
+        current.delete(lessonId);
+      } else if (current.has(lessonId)) {
+        current.delete(lessonId);
+      } else {
+        current.add(lessonId);
+      }
+      const next: SavedProgress = {
+        ...prev,
+        completedLessonIds: Array.from(current),
+      };
+      saveProgress(next);
+      return next;
+    });
+  };
+
   const handleResetProgress = () => {
     setProgress(clearProgress());
   };
@@ -382,6 +404,7 @@ export default function App() {
             selectedLevel={selectedLevel}
             onSelectLevel={setSelectedLevel}
             onStartGame={startGame}
+            onOpenCourses={() => setActiveSection('courses')}
           />
         )}
 
@@ -431,6 +454,13 @@ export default function App() {
           />
         )}
 
+        {activeSection === 'courses' && (
+          <MiniCoursesView
+            progress={progress}
+            onToggleLessonComplete={handleToggleLessonComplete}
+          />
+        )}
+
         {activeSection === 'atlas' && (
           <AtlasView
             progress={progress}
@@ -455,8 +485,8 @@ export default function App() {
 
       <footer className="border-t border-[#38BDF8]/18 bg-[#040812]/90 backdrop-blur-sm py-5 text-xs text-[#94A3B8]">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
-          <span>Сказания о Данных · 12 орбит · 360 заданий по аналитике данных</span>
-          <span>SQL · Spark · Hadoop · Hive · ML · Python · JSON · Git</span>
+          <span>Сказания о Данных · 12 орбит · 360 заданий · 9 мини-курсов</span>
+          <span>Python · SQL · A/B · Статистика · Superset · Sheets · n8n · Git · Excel</span>
         </div>
       </footer>
     </div>

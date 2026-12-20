@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Check, Clock, Compass, Layers, Link2 } from 'lucide-react';
+import { ArrowRight, Check, Clock, Compass, Layers, Link2 } from 'lucide-react';
+import { MINI_COURSES, TOTAL_LESSONS_COUNT } from '../data/courses';
 import { LEVEL_META_MAP, LEVELS_META } from '../data/levelsMeta';
 import { QUESTIONS, QUESTIONS_BY_LEVEL } from '../data/questions';
 import { REALMS, TOPIC_LABELS } from '../data/realms';
@@ -19,6 +20,7 @@ interface TitleScreenProps {
     topicId?: TopicId;
     realmId?: RealmId;
   }) => void;
+  onOpenCourses?: () => void;
 }
 
 const TOPICS: TopicId[] = ['ml_ds', 'sql_etl', 'spark_hadoop', 'json_python', 'git'];
@@ -45,6 +47,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   selectedLevel,
   onSelectLevel,
   onStartGame,
+  onOpenCourses,
 }) => {
   const [timedExam, setTimedExam] = useState(true);
   const [selectedTopic, setSelectedTopic] = useState<TopicId>('ml_ds');
@@ -271,6 +274,40 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </div>
         </div>
       </section>
+
+      {onOpenCourses && (
+        <section className="mt-7">
+          <div className="flex flex-col gap-4 rounded-2xl space-panel p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3.5 min-w-0">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#38BDF8]/30 bg-[#040916]/80">
+                <SpaceIcon name="telescope" size={28} />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-[#22D3EE] tabular-nums">
+                  {MINI_COURSES.length} мини-курсов · {TOTAL_LESSONS_COUNT} уроков · пройдено{' '}
+                  {(progress.completedLessonIds ?? []).length}
+                </div>
+                <h2 className="mt-0.5 font-display text-base sm:text-lg font-bold text-[#F8FAFC]">
+                  Практические мини-курсы DS, ML и инструментов
+                </h2>
+                <p className="mt-1 text-xs sm:text-sm text-[#CBD5E1]">
+                  Python, SQL, A/B-тесты, статистика, Superset, Google Sheets, n8n, Git/GitHub и
+                  Excel — с примерами кода и мини-проверками.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenCourses}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#22D3EE] px-5 py-3 text-sm font-bold text-[#040812] whitespace-nowrap transition-colors hover:bg-[#67E8F9]"
+            >
+              <span>Открыть курсы</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* 12 Difficulty Levels Selector */}
       <section className="mt-9">

@@ -8,6 +8,7 @@ const DEFAULT_PROGRESS: SavedProgress = {
   totalCorrect: 0,
   masteredRealms: [],
   solvedQuestionIds: [],
+  completedLessonIds: [],
   recentRuns: [],
   levelRecords: {},
   soundEnabled: true,
@@ -26,6 +27,9 @@ export function loadProgress(): SavedProgress {
         ? (parsed.masteredRealms as RealmId[])
         : [],
       solvedQuestionIds: Array.isArray(parsed.solvedQuestionIds) ? parsed.solvedQuestionIds : [],
+      completedLessonIds: Array.isArray(parsed.completedLessonIds)
+        ? (parsed.completedLessonIds as string[])
+        : [],
       recentRuns: Array.isArray(parsed.recentRuns) ? (parsed.recentRuns as RunSummary[]) : [],
       levelRecords:
         parsed.levelRecords && typeof parsed.levelRecords === 'object'

@@ -17,7 +17,7 @@ export type TopicId =
   | 'json_python'
   | 'git';
 
-export type AppSection = 'play' | 'atlas' | 'codex' | 'records';
+export type AppSection = 'play' | 'courses' | 'atlas' | 'codex' | 'records';
 
 export type GameState = 'TITLE_MENU' | 'PLAYING' | 'PAUSED' | 'GAME_OVER';
 
@@ -113,12 +113,65 @@ export interface AnswerInsight {
   realmAccent: string;
 }
 
+export type CourseCategory = 'ds_ml' | 'tools';
+
+export interface MiniCourseLesson {
+  id: string;
+  order: number;
+  title: string;
+  durationMinutes: number;
+  summary: string;
+  theory: string[];
+  simpleAnalogy: string;
+  codeTitle: string;
+  codeExample: string;
+  businessExample: string;
+  cultureExample: string;
+  checkQuestion: string;
+  checkOptions: [string, string, string, string];
+  checkCorrectIndex: number;
+  checkExplanation: string;
+}
+
+export interface MiniCourse {
+  id: string;
+  category: CourseCategory;
+  categoryLabel: string;
+  title: string;
+  subtitle: string;
+  icon:
+    | 'rocket'
+    | 'planet'
+    | 'earth'
+    | 'moon'
+    | 'sun'
+    | 'satellite'
+    | 'astronaut'
+    | 'ufo'
+    | 'comet'
+    | 'telescope'
+    | 'alien'
+    | 'galaxy'
+    | 'dish'
+    | 'rover'
+    | 'star'
+    | 'helmet'
+    | 'planetBlue'
+    | 'station';
+  accentHex: string;
+  levelLabel: string;
+  estimatedMinutes: number;
+  topicsSummary: string;
+  lessons: MiniCourseLesson[];
+}
+
 export interface SavedProgress {
   bestScore: number;
   totalAnswered: number;
   totalCorrect: number;
   masteredRealms: RealmId[];
   solvedQuestionIds: string[];
+  completedLessonIds: string[];
   recentRuns: RunSummary[];
   levelRecords: Record<number, LevelBestRecord>;
   soundEnabled: boolean;

@@ -11,6 +11,7 @@ interface TopBarProps {
 
 const NAV_ITEMS: { id: AppSection; label: string; icon: SpaceIconName }[] = [
   { id: 'play', label: 'Экспедиция', icon: 'planet' },
+  { id: 'courses', label: 'Мини-курсы', icon: 'astronaut' },
   { id: 'atlas', label: 'Народы и земли', icon: 'galaxy' },
   { id: 'codex', label: 'Справочник', icon: 'telescope' },
   { id: 'records', label: 'Рекорды', icon: 'satellite' },
@@ -37,10 +38,10 @@ export const TopBar: React.FC<TopBarProps> = ({
           <span>Сказания о Данных</span>
         </button>
 
-        {/* Zone 2: 4 clean single-line nav links with OpenMoji-style space icons */}
+        {/* Zone 2: 5 clean single-line nav links with OpenMoji-style space icons */}
         <nav
           aria-label="Основная навигация"
-          className="hidden md:flex items-center gap-6 text-sm font-medium"
+          className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;

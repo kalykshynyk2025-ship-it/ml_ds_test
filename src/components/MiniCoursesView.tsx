@@ -47,6 +47,10 @@ export const MiniCoursesView: React.FC<MiniCoursesViewProps> = ({
     () => MINI_COURSES.filter((c) => c.category === 'tools').length,
     []
   );
+  const interviewCount = useMemo(
+    () => MINI_COURSES.filter((c) => c.category === 'interview').length,
+    []
+  );
 
   const filteredCourses = useMemo(() => {
     if (filter === 'all') return MINI_COURSES;
@@ -542,6 +546,7 @@ export const MiniCoursesView: React.FC<MiniCoursesViewProps> = ({
             { id: 'all' as CategoryFilter, label: `Все (${MINI_COURSES.length})` },
             { id: 'ds_ml' as CategoryFilter, label: `DS и ML (${dsMlCount})` },
             { id: 'tools' as CategoryFilter, label: `Инструменты (${toolsCount})` },
+            { id: 'interview' as CategoryFilter, label: `Интервью и прод (${interviewCount})` },
           ].map((tab) => {
             const isActive = filter === tab.id;
             return (

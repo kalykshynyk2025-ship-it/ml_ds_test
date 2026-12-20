@@ -74,7 +74,7 @@ export const CodexView: React.FC = () => {
               }
               className="rounded-xl border border-[#1E3A5F] bg-[#071124] px-3.5 py-2 text-sm font-medium text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none"
             >
-              <option value="all">Все уровни (360 вопросов)</option>
+              <option value="all">Все уровни ({QUESTIONS.length} вопросов)</option>
               {LEVELS_META.map((lvl) => (
                 <option key={lvl.id} value={lvl.id}>
                   Уровень {lvl.id} · {lvl.difficultyLabel} — {lvl.title}

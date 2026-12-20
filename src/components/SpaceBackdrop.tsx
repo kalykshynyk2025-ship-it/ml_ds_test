@@ -32,6 +32,9 @@ export const SpaceBackdrop: React.FC<SpaceBackdropProps> = ({ activeSection, gam
   } else if (activeSection === 'courses') {
     bgImage = SPACE_ASSETS.nebulaDeep;
     scrimClass = 'bg-gradient-to-b from-[#040812]/88 via-[#071024]/86 to-[#040812]/95';
+  } else if (activeSection === 'interview') {
+    bgImage = SPACE_ASSETS.ringedPlanet;
+    scrimClass = 'bg-gradient-to-b from-[#040812]/88 via-[#061024]/88 to-[#040812]/96';
   } else if (activeSection === 'atlas') {
     bgImage = SPACE_ASSETS.nebulaDeep;
     scrimClass = 'bg-gradient-to-b from-[#040812]/82 via-[#060E21]/84 to-[#040812]/94';

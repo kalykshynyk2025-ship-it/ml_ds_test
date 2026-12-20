@@ -112,7 +112,7 @@ export const RecordsView: React.FC<RecordsViewProps> = ({ progress, onResetProgr
         <div className="flex items-center gap-2.5">
           <SpaceIcon name="station" size={24} />
           <h2 className="font-display text-xl font-bold text-[#F8FAFC]">
-            Прогресс по 12 орбитам сложности
+            Прогресс по {LEVELS_META.length} орбитам сложности
           </h2>
         </div>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">

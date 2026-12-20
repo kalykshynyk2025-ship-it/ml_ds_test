@@ -110,6 +110,15 @@ export const LEVELS_META: LevelInfo[] = [
       'Предельный уровень: математика градиентного бустинга, FlashAttention и ZeRO/FSDP, Snapshot Isolation, Double ML и тонкие edge-cases SQL.',
     recommendedMinutes: 45,
   },
+  {
+    id: 13,
+    title: 'Собеседование DS/ML',
+    difficultyLabel: 'Интервью',
+    rankName: 'Готов к офферу',
+    description:
+      'Целевой тренажёр к собеседованию: датасеты и разметка, GridSearchCV, продакшен и дрейф, LLM-as-a-judge, мат. моделирование, ETL/Airflow/Docker, Spark, SQL, Pandas и A/B-тесты.',
+    recommendedMinutes: 35,
+  },
 ];
 
 export const LEVEL_META_MAP: Record<number, LevelInfo> = Object.fromEntries(

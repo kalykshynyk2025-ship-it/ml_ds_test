@@ -176,7 +176,7 @@ export const SummaryView: React.FC<SummaryViewProps> = ({
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            {onNextLevel && level < 12 && (
+            {onNextLevel && level < 13 && (
               <button
                 type="button"
                 onClick={onNextLevel}

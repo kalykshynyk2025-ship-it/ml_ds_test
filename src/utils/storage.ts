@@ -9,6 +9,9 @@ const DEFAULT_PROGRESS: SavedProgress = {
   masteredRealms: [],
   solvedQuestionIds: [],
   completedLessonIds: [],
+  interviewChecklistIds: [],
+  interviewPlanDays: [],
+  mockRatings: {},
   recentRuns: [],
   levelRecords: {},
   soundEnabled: true,
@@ -30,6 +33,16 @@ export function loadProgress(): SavedProgress {
       completedLessonIds: Array.isArray(parsed.completedLessonIds)
         ? (parsed.completedLessonIds as string[])
         : [],
+      interviewChecklistIds: Array.isArray(parsed.interviewChecklistIds)
+        ? (parsed.interviewChecklistIds as string[])
+        : [],
+      interviewPlanDays: Array.isArray(parsed.interviewPlanDays)
+        ? (parsed.interviewPlanDays as number[])
+        : [],
+      mockRatings:
+        parsed.mockRatings && typeof parsed.mockRatings === 'object'
+          ? (parsed.mockRatings as Record<string, 'confident' | 'review' | 'no_exp'>)
+          : {},
       recentRuns: Array.isArray(parsed.recentRuns) ? (parsed.recentRuns as RunSummary[]) : [],
       levelRecords:
         parsed.levelRecords && typeof parsed.levelRecords === 'object'

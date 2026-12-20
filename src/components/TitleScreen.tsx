@@ -21,6 +21,7 @@ interface TitleScreenProps {
     realmId?: RealmId;
   }) => void;
   onOpenCourses?: () => void;
+  onOpenInterview?: () => void;
 }
 
 const TOPICS: TopicId[] = ['ml_ds', 'sql_etl', 'spark_hadoop', 'json_python', 'git'];
@@ -40,6 +41,7 @@ const LEVEL_ICONS: SpaceIconName[] = [
   'station',
   'galaxy',
   'sun',
+  'helmet',
 ];
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -48,6 +50,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onSelectLevel,
   onStartGame,
   onOpenCourses,
+  onOpenInterview,
 }) => {
   const [timedExam, setTimedExam] = useState(true);
   const [selectedTopic, setSelectedTopic] = useState<TopicId>('ml_ds');
@@ -111,7 +114,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <div className="lg:col-span-7">
             <div className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-[#7DD3FC]">
               <SpaceIcon name="galaxy" size={20} />
-              <span>12 космических миссий · 360 вопросов · 10 традиций России</span>
+              <span>
+                {LEVELS_META.length} космических миссий · {QUESTIONS.length} вопросов · 10 традиций России
+              </span>
             </div>
 
             <h1 className="mt-4 font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F8FAFC] text-balance leading-[1.12]">
@@ -158,7 +163,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="text-xs font-semibold text-[#38BDF8]">
-                  Миссия {activeLevelInfo.id} из 12 · {activeLevelInfo.difficultyLabel}
+                  Миссия {activeLevelInfo.id} из {LEVELS_META.length} ·{' '}
+                  {activeLevelInfo.difficultyLabel}
                 </div>
                 <h2 className="mt-1 font-display text-lg sm:text-xl font-bold text-[#F8FAFC]">
                   {activeLevelInfo.title}
@@ -251,7 +257,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <div>
             <div className="text-xs text-[#94A3B8]">Пройдено уровней</div>
             <div className="font-mono text-xl sm:text-2xl font-bold text-[#38BDF8] tabular-nums">
-              {completedLevelsCount} / 12
+              {completedLevelsCount} / {LEVELS_META.length}
             </div>
           </div>
         </div>
@@ -291,20 +297,32 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   Практические мини-курсы DS, ML и инструментов
                 </h2>
                 <p className="mt-1 text-xs sm:text-sm text-[#CBD5E1]">
-                  Python, SQL, A/B-тесты, статистика, Superset, Google Sheets, n8n, Git/GitHub и
-                  Excel — с примерами кода и мини-проверками.
+                  Python, SQL, A/B, статистика, Superset, Sheets, n8n, Git, Excel, датасеты,
+                  ETL/Airflow, Spark и оценка LLM в продакшене.
                 </p>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenCourses}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#22D3EE] px-5 py-3 text-sm font-bold text-[#040812] whitespace-nowrap transition-colors hover:bg-[#67E8F9]"
-            >
-              <span>Открыть курсы</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              {onOpenInterview && (
+                <button
+                  type="button"
+                  onClick={onOpenInterview}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F59E0B] px-4 py-3 text-sm font-bold text-[#040812] whitespace-nowrap transition-colors hover:bg-[#FBBF24]"
+                >
+                  <SpaceIcon name="helmet" size={18} />
+                  <span>Интервью</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onOpenCourses}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#22D3EE] px-4 py-3 text-sm font-bold text-[#040812] whitespace-nowrap transition-colors hover:bg-[#67E8F9]"
+              >
+                <span>Открыть курсы</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </section>
       )}
@@ -316,16 +334,16 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <SpaceIcon name="station" size={28} />
             <div>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-[#F8FAFC]">
-                Двенадцать орбит сложности
+                Орбиты сложности и подготовка к интервью
               </h2>
               <p className="mt-0.5 text-sm text-[#94A3B8]">
-                От Уровня 1 («Очень просто») до Уровня 12 («Очень сложно») — по 30 уникальных
-                вопросов.
+                От Уровня 1 («Очень просто») до Уровня 12 («Очень сложно») + Уровень 13
+                («Собеседование DS/ML») — по 30 вопросов.
               </p>
             </div>
           </div>
           <span className="text-xs font-semibold text-[#38BDF8] tabular-nums">
-            Выбрано: Уровень {selectedLevel} / 12
+            Выбрано: Уровень {selectedLevel} / {LEVELS_META.length}
           </span>
         </div>
 

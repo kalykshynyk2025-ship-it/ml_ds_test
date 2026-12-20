@@ -2,14 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AtlasView } from './components/AtlasView';
 import { CodexView } from './components/CodexView';
 import { GamePlayView } from './components/GamePlayView';
+import { InterviewView } from './components/InterviewView';
 import { MiniCoursesView } from './components/MiniCoursesView';
 import { RecordsView } from './components/RecordsView';
 import { SpaceBackdrop } from './components/SpaceBackdrop';
 import { SummaryView } from './components/SummaryView';
 import { TitleScreen } from './components/TitleScreen';
 import { TopBar } from './components/TopBar';
-import { LEVEL_META_MAP } from './data/levelsMeta';
-import { QUESTIONS_BY_LEVEL } from './data/questions';
+import { LEVEL_META_MAP, LEVELS_META } from './data/levelsMeta';
+import { QUESTIONS, QUESTIONS_BY_LEVEL } from './data/questions';
 import { REALM_MAP, REALMS, TOPIC_LABELS } from './data/realms';
 import {
   AnswerRecord,
@@ -106,7 +107,9 @@ function parseInitialSessionFromUrl(): {
   const mode: GameMode =
     modeParam && validModes.includes(modeParam) ? modeParam : 'level_30';
   const level =
-    Number.isInteger(levelParam) && levelParam >= 1 && levelParam <= 12 ? levelParam : 2;
+    Number.isInteger(levelParam) && levelParam >= 1 && levelParam <= LEVELS_META.length
+      ? levelParam
+      : 2;
   const timed = timedParam !== null ? timedParam === '1' : mode === 'level_30' || mode === 'full_30';
   const topicId = topicParam && TOPIC_LABELS[topicParam] ? topicParam : undefined;
   const realmId = realmParam && REALM_MAP[realmParam] ? realmParam : undefined;
@@ -383,6 +386,42 @@ export default function App() {
     });
   };
 
+  const handleToggleChecklistItem = (itemId: string) => {
+    setProgress((prev) => {
+      const current = new Set(prev.interviewChecklistIds ?? []);
+      if (current.has(itemId)) current.delete(itemId);
+      else current.add(itemId);
+      const next: SavedProgress = { ...prev, interviewChecklistIds: Array.from(current) };
+      saveProgress(next);
+      return next;
+    });
+  };
+
+  const handleTogglePlanDay = (day: number) => {
+    setProgress((prev) => {
+      const current = new Set(prev.interviewPlanDays ?? []);
+      if (current.has(day)) current.delete(day);
+      else current.add(day);
+      const next: SavedProgress = { ...prev, interviewPlanDays: Array.from(current) };
+      saveProgress(next);
+      return next;
+    });
+  };
+
+  const handleSetMockRating = (
+    questionId: string,
+    rating: 'confident' | 'review' | 'no_exp'
+  ) => {
+    setProgress((prev) => {
+      const next: SavedProgress = {
+        ...prev,
+        mockRatings: { ...(prev.mockRatings ?? {}), [questionId]: rating },
+      };
+      saveProgress(next);
+      return next;
+    });
+  };
+
   const handleResetProgress = () => {
     setProgress(clearProgress());
   };
@@ -405,6 +444,7 @@ export default function App() {
             onSelectLevel={setSelectedLevel}
             onStartGame={startGame}
             onOpenCourses={() => setActiveSection('courses')}
+            onOpenInterview={() => setActiveSection('interview')}
           />
         )}
 
@@ -441,7 +481,7 @@ export default function App() {
             newlyMasteredRealms={newlyMasteredRealms}
             onPlayAgain={() => startGame(sessionConfig)}
             onNextLevel={
-              sessionConfig.level < 12
+              sessionConfig.level < LEVELS_META.length
                 ? () =>
                     startGame({
                       mode: 'level_30',
@@ -458,6 +498,16 @@ export default function App() {
           <MiniCoursesView
             progress={progress}
             onToggleLessonComplete={handleToggleLessonComplete}
+          />
+        )}
+
+        {activeSection === 'interview' && (
+          <InterviewView
+            progress={progress}
+            onToggleChecklistItem={handleToggleChecklistItem}
+            onTogglePlanDay={handleTogglePlanDay}
+            onSetMockRating={handleSetMockRating}
+            onStartInterviewQuiz={() => startGame({ mode: 'level_30', level: 13, timed: true })}
           />
         )}
 
@@ -485,8 +535,11 @@ export default function App() {
 
       <footer className="border-t border-[#38BDF8]/18 bg-[#040812]/90 backdrop-blur-sm py-5 text-xs text-[#94A3B8]">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
-          <span>Сказания о Данных · 12 орбит · 360 заданий · 9 мини-курсов</span>
-          <span>Python · SQL · A/B · Статистика · Superset · Sheets · n8n · Git · Excel</span>
+          <span>
+            Сказания о Данных · {LEVELS_META.length} орбит · {QUESTIONS.length} заданий · 13
+            мини-курсов · штаб интервью
+          </span>
+          <span>Python · SQL · ML · Статистика · ETL/Airflow · Spark · LLM · STAR</span>
         </div>
       </footer>
     </div>

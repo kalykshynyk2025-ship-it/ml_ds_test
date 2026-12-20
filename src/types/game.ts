@@ -17,7 +17,7 @@ export type TopicId =
   | 'json_python'
   | 'git';
 
-export type AppSection = 'play' | 'courses' | 'atlas' | 'codex' | 'records';
+export type AppSection = 'play' | 'courses' | 'interview' | 'atlas' | 'codex' | 'records';
 
 export type GameState = 'TITLE_MENU' | 'PLAYING' | 'PAUSED' | 'GAME_OVER';
 
@@ -113,7 +113,7 @@ export interface AnswerInsight {
   realmAccent: string;
 }
 
-export type CourseCategory = 'ds_ml' | 'tools';
+export type CourseCategory = 'ds_ml' | 'tools' | 'interview';
 
 export interface MiniCourseLesson {
   id: string;
@@ -172,6 +172,9 @@ export interface SavedProgress {
   masteredRealms: RealmId[];
   solvedQuestionIds: string[];
   completedLessonIds: string[];
+  interviewChecklistIds: string[];
+  interviewPlanDays: number[];
+  mockRatings: Record<string, 'confident' | 'review' | 'no_exp'>;
   recentRuns: RunSummary[];
   levelRecords: Record<number, LevelBestRecord>;
   soundEnabled: boolean;

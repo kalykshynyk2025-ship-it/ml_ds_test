@@ -11,6 +11,7 @@ import { LEVEL_09_QUESTIONS } from './levels/level09';
 import { LEVEL_10_QUESTIONS } from './levels/level10';
 import { LEVEL_11_QUESTIONS } from './levels/level11';
 import { LEVEL_12_QUESTIONS } from './levels/level12';
+import { LEVEL_13_QUESTIONS } from './levels/level13';
 
 export const QUESTIONS_BY_LEVEL: Record<number, Question[]> = {
   1: LEVEL_01_QUESTIONS,
@@ -25,6 +26,7 @@ export const QUESTIONS_BY_LEVEL: Record<number, Question[]> = {
   10: LEVEL_10_QUESTIONS,
   11: LEVEL_11_QUESTIONS,
   12: LEVEL_12_QUESTIONS,
+  13: LEVEL_13_QUESTIONS,
 };
 
 export const QUESTIONS: Question[] = [
@@ -40,4 +42,5 @@ export const QUESTIONS: Question[] = [
   ...LEVEL_10_QUESTIONS,
   ...LEVEL_11_QUESTIONS,
   ...LEVEL_12_QUESTIONS,
+  ...LEVEL_13_QUESTIONS,
 ];

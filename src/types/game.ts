@@ -174,6 +174,7 @@ export interface SavedProgress {
   completedLessonIds: string[];
   interviewChecklistIds: string[];
   interviewPlanDays: number[];
+  learnedGlossaryIds: string[];
   mockRatings: Record<string, 'confident' | 'review' | 'no_exp'>;
   recentRuns: RunSummary[];
   levelRecords: Record<number, LevelBestRecord>;

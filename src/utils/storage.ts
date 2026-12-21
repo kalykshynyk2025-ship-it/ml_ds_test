@@ -11,6 +11,7 @@ const DEFAULT_PROGRESS: SavedProgress = {
   completedLessonIds: [],
   interviewChecklistIds: [],
   interviewPlanDays: [],
+  learnedGlossaryIds: [],
   mockRatings: {},
   recentRuns: [],
   levelRecords: {},
@@ -38,6 +39,9 @@ export function loadProgress(): SavedProgress {
         : [],
       interviewPlanDays: Array.isArray(parsed.interviewPlanDays)
         ? (parsed.interviewPlanDays as number[])
+        : [],
+      learnedGlossaryIds: Array.isArray(parsed.learnedGlossaryIds)
+        ? (parsed.learnedGlossaryIds as string[])
         : [],
       mockRatings:
         parsed.mockRatings && typeof parsed.mockRatings === 'object'

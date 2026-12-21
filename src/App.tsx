@@ -422,6 +422,17 @@ export default function App() {
     });
   };
 
+  const handleToggleGlossaryTerm = (termId: string) => {
+    setProgress((prev) => {
+      const current = new Set(prev.learnedGlossaryIds ?? []);
+      if (current.has(termId)) current.delete(termId);
+      else current.add(termId);
+      const next: SavedProgress = { ...prev, learnedGlossaryIds: Array.from(current) };
+      saveProgress(next);
+      return next;
+    });
+  };
+
   const handleResetProgress = () => {
     setProgress(clearProgress());
   };
@@ -506,6 +517,7 @@ export default function App() {
             progress={progress}
             onToggleChecklistItem={handleToggleChecklistItem}
             onTogglePlanDay={handleTogglePlanDay}
+            onToggleGlossaryTerm={handleToggleGlossaryTerm}
             onSetMockRating={handleSetMockRating}
             onStartInterviewQuiz={() => startGame({ mode: 'level_30', level: 13, timed: true })}
           />

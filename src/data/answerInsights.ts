@@ -1,18 +1,9 @@
-import { AnswerInsight, Question, RealmId, TopicId } from '../types/game';
+import { AnswerInsight, Question, RealmId } from '../types/game';
+import { CONCEPT_LIBRARY, ConceptEntry, FALLBACK_BY_TOPIC } from './insightConcepts';
+import { QUESTION_INSIGHT_OVERRIDES } from './insightOverrides';
 import { REALM_MAP } from './realms';
 
 const OPTION_LETTERS = ['А', 'Б', 'В', 'Г'];
-
-interface ConceptEntry {
-  key: string;
-  title: string;
-  patterns: RegExp[];
-  whatIsIt: string;
-  simpleExplanation: string;
-  businessAndLife: string;
-  theaterAngle: string;
-  cultureAngle: string;
-}
 
 interface RealmCultureProfile {
   theaterScene: string;
@@ -84,324 +75,199 @@ const REALM_PROFILES: Record<RealmId, RealmCultureProfile> = {
   },
 };
 
-const CONCEPT_LIBRARY: ConceptEntry[] = [
-  {
-    key: 'cnn',
-    title: 'Свёрточная нейросеть (CNN)',
-    patterns: [/свёрточн/i, /convolutional/i, /\bcnn\b/i, /ядр[оа] сверт/i],
-    whatIsIt: 'Специальная архитектура нейросети, которая просматривает картинку небольшими скользящими окошками (фильтрами) и сначала замечает линии и углы, а затем лица, узоры и целые объекты.',
-    simpleExplanation: 'Представьте, что вы рассматриваете большую картину через маленькую лупу и двигаете её по клеткам. Так сеть находит знакомые завитки и детали независимо от того, в каком углу фото они спрятаны.',
-    businessAndLife: 'В бизнесе: проверка брака на заводах, диагностика снимков в клиниках, чтение чеков и паспортов, автопилот в машинах. В жизни: разблокировка телефона по лицу и поиск похожих товаров по фото.',
-    theaterAngle: 'камеры в зале распознают жесты зрителей или силуэты народных масок в реальном времени и мгновенно меняют проекции на стенах',
-    cultureAngle: 'автоматическое распознавание и каталогизация тысяч фото музейных узоров, вышивок и петроглифов с поиском родственных мотивов',
-  },
-  {
-    key: 'rnn',
-    title: 'Рекуррентная сеть (RNN / LSTM / GRU)',
-    patterns: [/рекуррентн/i, /recurrent/i, /\brnn\b/i, /\blstm\b/i, /\bgru\b/i],
-    whatIsIt: 'Нейросеть с «памятью» о предыдущих шагах, созданная для работы с цепочками данных во времени: речью, текстом, музыкой и биржевыми рядами.',
-    simpleExplanation: 'Обычная сеть смотрит на слово отдельно, а рекуррентная читает предложение как человек — помнит начало фразы, чтобы понять смысл её конца.',
-    businessAndLife: 'В бизнесе: прогноз спроса по дням, анализ звонков в поддержку, предсказание поломок датчиков. В жизни: подсказка следующего слова в клавиатуре смартфона и распознавание голосовых сообщений.',
-    theaterAngle: 'генерация живого музыкального сопровождения, которое подстраивается под темп шагов актёров и интонации рассказчика',
-    cultureAngle: 'восстановление ритмов старинных напевов и перевод аудиозаписей сказителей с редких языков в текст с учётом контекста',
-  },
-  {
-    key: 'batchnorm',
-    title: 'Пакетная нормализация (Batch Normalization)',
-    patterns: [/пакетн\w*\s+нормализ/i, /batch\s*norm/i],
-    whatIsIt: 'Технический слой внутри нейросети, который выравнивает разброс чисел между слоями, чтобы обучение шло быстрее и стабильнее.',
-    simpleExplanation: 'Когда в оркестре одна скрипка вдруг кричит громче барабанов, дирижёр выравнивает громкость. BatchNorm делает то же самое с сигналами внутри нейросети.',
-    businessAndLife: 'В бизнесе: ускоряет обучение моделей в 2–5 раз, экономя компании миллионы рублей на аренде видеокарт. В жизни: помогает делать умные камеры и переводчики точнее при любом освещении.',
-    theaterAngle: 'автоматическое выравнивание яркости проекторов и громкости разных микрофонов в тёмных залах с меняющимся светом',
-    cultureAngle: 'нормализация старых оцифрованных архивных записей и фотографий, снятых в разные эпохи и с разным качеством',
-  },
-  {
-    key: 'fc',
-    title: 'Полносвязный слой (Fully Connected)',
-    patterns: [/полносвязн/i, /fully\s*connected/i, /\bdense\b/i, /\bmlp\b/i],
-    whatIsIt: 'Классический слой нейросети, где каждый нейрон соединён со всеми нейронами предыдущего слоя, чтобы объединить найденные признаки в итоговое решение.',
-    simpleExplanation: 'Как большой совет старейшин, где каждый слышит всех остальных и на основе всех фактов вместе выносит финальный вердикт.',
-    businessAndLife: 'В бизнесе: скоринг кредитов, оценка оттока клиентов, финальный шаг классификации в почти любой нейросети. В жизни: умные рекомендации фильмов и маршрутов.',
-    theaterAngle: 'финальный «мозг» сценария, который собирает сигналы от света, звука, датчиков зала и голосований зрителей, выбирая следующую сцену',
-    cultureAngle: 'объединение разных характеристик артефакта (век, регион, материал, орнамент) для определения его точной культурной принадлежности',
-  },
-  {
-    key: 'pca',
-    title: 'Метод главных компонент (PCA)',
-    patterns: [/\bpca\b/i, /главных компонент/i, /уменьшен\w*\s+размерност/i, /снижени\w*\s+размерност/i, /t-sne/i, /umap/i],
-    whatIsIt: 'Способ сжать таблицу с сотнями столбцов в 2–3 самых важных показателя, сохранив максимум полезного смысла и убрав лишний шум.',
-    simpleExplanation: 'Как сфотографировать объёмную скульптуру с самого удачного ракурса: картинка стала плоской, но сразу видно, что это за фигура.',
-    businessAndLife: 'В бизнесе: визуализация портретов клиентов на одном графике, ускорение моделей и сжатие данных с датчиков. В жизни: упрощённая карта предпочтений в музыкальных сервисах.',
-    theaterAngle: 'сведение данных сотен датчиков движения и камер в 2–3 понятные координаты, управляющие цветом и скоростью тумана на сцене',
-    cultureAngle: 'создание интерактивной 2D/3D-карты близости народных мелодий, диалектов и орнаментов, где похожие традиции оказываются рядом',
-  },
-  {
-    key: 'sql_join',
-    title: 'Соединения таблиц (JOIN)',
-    patterns: [/\bjoin\b/i, /соединен\w*\s+таблиц/i, /right join/i, /left join/i, /inner join/i, /full outer/i, /cross join/i],
-    whatIsIt: 'Операция в SQL, которая склеивает строки из двух или более таблиц по общему ключу (например, по ID зрителя или товара).',
-    simpleExplanation: 'У вас есть список билетов и отдельно — таблица с именами гостей. JOIN находит совпадение по номеру и собирает единую карточку гостя.',
-    businessAndLife: 'В бизнесе: расчёт выручки по клиентам, сбор витрин аналитики, объединение заказов и складов. В жизни: как свести в одну таблицу список друзей и даты их дней рождения.',
-    theaterAngle: 'объединение данных о билетах, выбранных зрителями аудиогидах и ролях на сцене в единый персональный маршрут спектакля',
-    cultureAngle: 'связь каталога музейных экспонатов с аудиозаписями легенд, картами регионов и биографиями мастеров на одном портале',
-  },
-  {
-    key: 'sql_window',
-    title: 'Оконные функции (Window Functions)',
-    patterns: [/оконн/i, /\bover\s*\(/i, /\blag\b/i, /\blead\b/i, /row_number/i, /dense_rank/i, /\brank\s*\(/i, /partition by/i],
-    whatIsIt: 'Инструмент SQL, который считает суммы, рейтинги и разницу с прошлой строкой внутри группы, не схлопывая сами строки таблицы.',
-    simpleExplanation: 'Представьте очередь в кассу: каждый человек остаётся стоять на своём месте, но на табличке над ним видно его номер в очереди и сколько он тратит по сравнению с соседом.',
-    businessAndLife: 'В бизнесе: расчёт накопительной выручки, поиск первой покупки клиента, сравнение продаж с прошлым месяцем. В жизни: таблица рекордов с местом каждого игрока.',
-    theaterAngle: 'отслеживание, как меняются эмоции и активность зрителя от сцены к сцене, сравнивая текущий зал с предыдущими показами',
-    cultureAngle: 'построение хронологических лент развития народных промыслов и рейтингов самых популярных этномаршрутов по сезонам',
-  },
-  {
-    key: 'sql_cte',
-    title: 'CTE и подзапросы (WITH)',
-    patterns: [/\bcte\b/i, /рекурсивн/i, /подзапрос/i, /subquery/i, /\bwith\b.*as/i],
-    whatIsIt: 'Временные именованные шаги внутри SQL-запроса, которые превращают огромный сложный запрос в понятный пошаговый рецепт.',
-    simpleExplanation: 'Вместо того чтобы писать всё сочинение одним бесконечным предложением, вы делите его на короткие аккуратные абзацы с заголовками.',
-    businessAndLife: 'В бизнесе: чистые отчёты и расчёт иерархий (например, дерево начальников и отделов). В жизни: пошаговый список покупок, разбитый по отделам магазина.',
-    theaterAngle: 'описание разветвлённого дерева сюжета: каждая ветвь сцены логично опирается на выборы предыдущего акта',
-    cultureAngle: 'построение генеалогических и родовых древ сказителей, династий мастеров и ветвей распространения эпосов',
-  },
-  {
-    key: 'sql_core',
-    title: 'Базовые команды SQL (SELECT / WHERE / GROUP BY)',
-    patterns: [/\bsql\b/i, /\bselect\b/i, /\bwhere\b/i, /having/i, /group by/i, /order by/i, /distinct/i, /case when/i, /\bcount\b/i, /union/i, /delete/i, /truncate/i, /explain/i, /индекс/i, /btree|b-tree/i],
-    whatIsIt: 'Язык запросов к таблицам баз данных: позволяет находить нужные строки, фильтровать по условию, группировать и считать итоги за доли секунды.',
-    simpleExplanation: 'Как умный библиотекарь: вы говорите «найди все книги старше 2020 года и посчитай их по авторам», и он моментально приносит готовую сводку.',
-    businessAndLife: 'В бизнесе: главный ежедневный инструмент любого аналитика, маркетолога и финансиста. В жизни: умение быстро задавать фильтры в онлайн-магазинах и банковских выписках.',
-    theaterAngle: 'мгновенный подбор подходящего реквизита, реплик и световых пресетов из базы спектакля по текущему составу зрителей',
-    cultureAngle: 'удобный поиск по электронному архиву песен, сказок, рецептов и традиционных терминов с фильтрацией по региону и эпохе',
-  },
-  {
-    key: 'spark',
-    title: 'Apache Spark',
-    patterns: [/spark/i, /\brdd\b/i, /catalyst/i, /tungsten/i, /\baqe\b/i, /shuffle/i, /broadcast/i, /watermark/i, /executor/i, /dataframe/i, /lazy/i, /ленив\w*\s+вычисл/i, /structured streaming/i],
-    whatIsIt: 'Сверхбыстрый движок для обработки огромных объёмов данных сразу на десятках или тысячах компьютеров, работающий преимущественно в оперативной памяти.',
-    simpleExplanation: 'Если один человек перебирает мешок зёрен за неделю, то тысяча помощников в одном зале сделают это за пять минут. Spark — главный бригадир такой команды компьютеров.',
-    businessAndLife: 'В бизнесе: обработка кликов миллионов пользователей маркетплейсов, защита от мошенничества в банках, расчёт персональных лент за секунды. В жизни: благодаря ему рекомендации обновляются почти мгновенно.',
-    theaterAngle: 'одновременная обработка потоков видео, звука и датчиков от сотен зрителей, чтобы сцена не зависала ни на миллисекунду',
-    cultureAngle: 'быстрый анализ огромных коллекций оцифрованных фольклорных записей и отзывов туристов со всей страны',
-  },
-  {
-    key: 'hadoop_hdfs',
-    title: 'Hadoop и HDFS',
-    patterns: [/hadoop/i, /hdfs/i, /namenode/i, /datanode/i, /mapreduce/i, /yarn/i, /репликац/i, /блок\w*\s+данных/i],
-    whatIsIt: 'Система для надёжного распределённого хранения и пакетной обработки огромных файлов, где данные режутся на блоки и дублируются на разных серверах.',
-    simpleExplanation: 'Как хранить ценную летопись не в одной книге, а разобрать копии по десяти защищённым амбарам: даже если один закроется, вся история останется целой.',
-    businessAndLife: 'В бизнесе: долговременные хранилища банков, телеком-операторов и госорганов на петабайты логов. В жизни: похожим принципом работают облачные фотоальбомы, которые не теряются при поломке телефона.',
-    theaterAngle: 'надёжное хранение тяжёлых 4K/8K-видеопроекций и многоканальных аудиодорожек для синхронного показа сразу в нескольких залах',
-    cultureAngle: 'вечное, отказоустойчивое «цифровое хранилище» редчайших аудио- и видеозаписей исчезающих языков и обрядов России',
-  },
-  {
-    key: 'parquet_lakehouse',
-    title: 'Parquet, Delta Lake и Iceberg',
-    patterns: [/parquet/i, /orc\b/i, /delta lake/i, /iceberg/i, /lakehouse/i, /колон\w*\s+хранен/i, /acid/i, /time travel/i, /schema evolution/i, /партиционир/i, /compaction/i, /z-order/i],
-    whatIsIt: 'Современные форматы и надстройки над хранилищами данных: хранят информацию по столбцам (очень компактно и быстро) и позволяют безопасно обновлять таблицы с историей версий.',
-    simpleExplanation: 'Обычный файл заставляет перелистать всю книгу, чтобы узнать только цены. Колоночный формат кладёт все цены на отдельную полку — открываешь только её и читаешь в 10 раз быстрее.',
-    businessAndLife: 'В бизнесе: экономия до 70% места в облаке, быстрая аналитика и возможность «отмотать время назад» в данных на любую дату. В жизни: как история версий документа, но для миллиардов записей.',
-    theaterAngle: 'быстрый доступ к нужным слоям сцен (только свет, только звук или только текст) без загрузки гигабайтов лишних файлов',
-    cultureAngle: 'долгосрочный компактный формат для хранения открытых этнографических датасетов с историей научных правок и уточнений',
-  },
-  {
-    key: 'hive_etl',
-    title: 'Apache Hive и ETL-конвейеры',
-    patterns: [/hive/i, /\betl\b/i, /\belt\b/i, /airflow/i, /\bdag\b/i, /dwh/i, /star schema|звезд/i, /snowflake/i, /scd/i, /metastore/i, /data mart|витрин/i, /clickhouse/i, /olap/i, /oltp/i],
-    whatIsIt: 'Инструменты для сбора сырых данных из разных источников, их очистки от ошибок и укладки в аккуратные аналитические таблицы, с которыми удобно работать через SQL.',
-    simpleExplanation: 'Как горный источник превращают в чистую питьевую воду: сначала собирают ручьи, фильтруют песок, проверяют качество и подают в удобные кувшины.',
-    businessAndLife: 'В бизнесе: ежедневное автоматическое обновление дашбордов продаж, склада и финансов к утреннему совещанию. В жизни: умная сортировка чеков и трат по категориям в банковском приложении.',
-    theaterAngle: 'сбор разрозненных логов кассы, датчиков света и анкет зрителей в единую утреннюю сводку для режиссёра и продюсера',
-    cultureAngle: 'регулярное пополнение единого портала культурного наследия свежими материалами от музеев, библиотек и экспедиций',
-  },
-  {
-    key: 'kafka_stream',
-    title: 'Потоковая обработка (Kafka / Streaming)',
-    patterns: [/kafka/i, /stream/i, /поток\w*/i, /lambda|kappa/i, /offset/i, /broker/i, /topic|топик/i, /consumer/i, /event/i, /real-time|реальном времени/i, /cdc\b/i],
-    whatIsIt: 'Технология мгновенной передачи и обработки событий прямо в момент, когда они происходят, вместо ожидания ночного отчёта.',
-    simpleExplanation: 'Обычный отчёт — это газета раз в сутки. Потоковая обработка — это живая лента новостей, где каждое событие долетает до нужных служб за доли секунды.',
-    businessAndLife: 'В бизнесе: отслеживание курьера на карте, моментальная блокировка подозрительных переводов, динамические цены на такси. В жизни: живые уведомления о статусе заказа.',
-    theaterAngle: 'синхронизация живого пения, датчиков движения и световых пушек без задержки — зритель машет рукой, и зал отвечает мгновенно',
-    cultureAngle: 'прямые интерактивные трансляции народных фестивалей, где зрители из разных городов участвуют в действии в реальном времени',
-  },
-  {
-    key: 'json_formats',
-    title: 'JSON, YAML, XML и CSV',
-    patterns: [/json/i, /yaml/i, /xml/i, /csv/i, /avro/i, /protobuf/i, /формат\w*\s+данн/i, /фигурн\w*\s+скоб/i, /квадратн\w*\s+скоб/i, /ключ.*значен/i, /сериализац/i],
-    whatIsIt: 'Текстовые и бинарные форматы для записи и обмена данными между программами, сайтами и людьми по принципу «ключ: значение» или таблиц.',
-    simpleExplanation: 'Как анкета с понятными полями: «Имя: Айаал», «Регион: Алтай», «Инструмент: топшуур». Её одинаково легко прочитать и человеку, и любому приложению.',
-    businessAndLife: 'В бизнесе: обмен заказами, курсами валют, погодой и настройками между тысячами сервисов (API). В жизни: каждый раз, когда вы открываете прогноз погоды или сайт билетов, внутри летит JSON.',
-    theaterAngle: 'универсальные «паспорта сцен» и сценариев: один файл описывает, какой свет, звук и субтитры включить на каждом моменте шоу',
-    cultureAngle: 'открытые каталоги сказок, блюд, костюмов и словарей, которые легко встроить в любое мобильное приложение или музейный гид',
-  },
-  {
-    key: 'python_pandas',
-    title: 'Python, pandas и NumPy',
-    patterns: [/python/i, /pandas/i, /numpy/i, /matplotlib|seaborn/i, /словарь|dict/i, /список|list/i, /кортеж|tuple/i, /dataframe/i, /groupby/i, /merge/i, /fillna|dropna|isnull|isna/i, /apply|vectoriz/i, /scikit|sklearn/i, /генератор/i, /декоратор/i, /list comprehension/i, /мутабельн|иммутабельн/i],
-    whatIsIt: 'Самый популярный язык и набор библиотек для анализа данных, очистки таблиц, построения графиков и обучения моделей машинного обучения.',
-    simpleExplanation: 'Если Excel — это удобный блокнот, то Python с pandas — это швейцарский нож и мощный цех, который за секунду обрабатывает миллионы строк по вашим правилам.',
-    businessAndLife: 'В бизнесе: от быстрых расчётов экономики продукта до создания голосовых помощников и автоматизации отчётов. В жизни: простые скрипты, которые разбирают фото, таблицы бюджета и расписания.',
-    theaterAngle: 'быстрые прототипы интерактивных сценариев, расчёт траекторий движения экранов и генерация визуальных паттернов для сцены',
-    cultureAngle: 'создание образовательных тренажёров, словарей, карт распространения говоров и инфографики для школ и выставок',
-  },
-  {
-    key: 'git',
-    title: 'Git и версионирование',
-    patterns: [/\bgit\b/i, /commit|коммит/i, /branch|ветк/i, /merge|слиян/i, /rebase/i, /cherry-pick/i, /pull|push|fetch|clone|checkout|switch|stash|bisect|reflog|reset|revert|show|log|status|diff|head\b/i, /конфликт/i, /репозитор/i, /tag\b|тег/i, /dag/i],
-    whatIsIt: 'Система контроля версий, которая запоминает каждое изменение в коде и файлах, позволяет работать команде параллельно в ветках и безопасно откатывать ошибки.',
-    simpleExplanation: 'Как «машина времени» и черновик для большой команды: каждый правит свою главу отдельно, а потом все изменения аккуратно объединяются без потери чужой работы.',
-    businessAndLife: 'В бизнесе: без Git не обходится ни одна IT-команда — от стартапа до банка. В жизни: похожий принцип спасает, когда нужно сохранить «Диплом_финал_точно_финал_3».',
-    theaterAngle: 'совместная работа сценаристов, художников по свету и программистов над версиями спектакля с мгновенным откатом к удачному прогону',
-    cultureAngle: 'открытая совместная работа носителей языка, исследователей и волонтёров над словарями, переводами и сборниками эпоса с историей правок',
-  },
-  {
-    key: 'ml_metrics',
-    title: 'Метрики качества и валидация ML',
-    patterns: [/precision|точност/i, /recall|полнот/i, /\bf1\b/i, /roc|auc/i, /accuracy/i, /rmse|mae|mse|mape|r2/i, /log-loss|logloss|кросс-энтроп|cross-entropy/i, /кросс-валидац|cross-validation|k-fold/i, /confusion matrix|матриц\w*\s+ошибок/i, /переобучен|overfit/i, /недообучен|underfit/i, /bias|variance|смещен|дисперс/i, /утечк|leakage/i, /стратифиц/i, /калибровк|brier|platt/i, /гиперпараметр|grid search|optuna/i],
-    whatIsIt: 'Линейки и экзамены для моделей: показывают, насколько честно и точно алгоритм работает на новых, ранее не виденных данных, и не «зубрит» ли он ответы.',
-    simpleExplanation: 'Недостаточно выучить билеты наизусть — важно решить новую задачу на экзамене. Метрики и валидация проверяют, действительно ли модель поняла суть.',
-    businessAndLife: 'В бизнесе: балансируют между «не пропустить больного / мошенника» (Recall) и «не тревожить лишний раз» (Precision). В жизни: помогают отличать надёжные прогнозы погоды и фильтры спама.',
-    theaterAngle: 'оценка того, насколько точно интерактивная сцена угадывает реакцию и движение зрителей, не срабатывая ложно от обычного шума',
-    cultureAngle: 'проверка качества автоматических переводчиков и распознавателей редких диалектов, чтобы смысл народных текстов не искажался',
-  },
-  {
-    key: 'boosting_trees',
-    title: 'Деревья, Random Forest и градиентный бустинг',
-    patterns: [/дерев\w*\s+решен|decision tree/i, /random forest|случайн\w*\s+лес/i, /бустинг|boosting|catboost|xgboost|lightgbm|gbdt/i, /бэггинг|bagging/i, /gini|энтроп/i, /гессиан|градиент/i, /ансамбл/i, /регуляризац|l1|l2|lasso|ridge/i],
-    whatIsIt: 'Мощнейшие алгоритмы для табличных данных: объединяют десятки или тысячи простых «деревьев вопросов», где каждое следующее исправляет ошибки предыдущих.',
-    simpleExplanation: 'Один советчик может ошибиться, а команда из 100 опытных экспертов, где каждый специализируется на сложных случаях, даёт поразительно точный прогноз.',
-    businessAndLife: 'В бизнесе: лидеры в кредитном скоринге, ценообразовании, прогнозе спроса и рекомендациях на маркетплейсах. В жизни: работают «под капотом» банков, страховок и доставки.',
-    theaterAngle: 'прогноз заполняемости залов по дням недели, погоде и темам спектаклей, а также выбор оптимального ритма шоу для конкретной публики',
-    cultureAngle: 'поиск факторов, которые сильнее всего привлекают молодёжь на народные фестивали, выставки ремёсел и языковые онлайн-курсы',
-  },
-  {
-    key: 'ab_stats',
-    title: 'A/B-тесты и статистика',
-    patterns: [/a\/b|а\/б/i, /p-value|p-значен/i, /гипотез/i, /статистич\w*\s+значим/i, /мощност/i, /cuped/i, /\bsrm\b/i, /uplift/i, /доверительн\w*\s+интервал/i, /байес|bayes/i, /дисперс/i, /медиан|средн\w*\s+арифметич|мод[аы]/i, /корреляц/i, /выброс/i, /нормальн\w*\s+распределен/i, /множественн\w*\s+тестир|бонферрони|benjamini|fdr/i, /double ml|causal|причинн/i, /t-test|тест стьюдента|манн|хи-квадрат/i],
-    whatIsIt: 'Научный способ честно проверить, действительно ли новая идея лучше старой, и отличить реальный эффект от простого везения или случайного шума.',
-    simpleExplanation: 'Как честное сравнение двух рецептов: вы даёте гостям случайным образом вариант А или Б, а статистика помогает понять — разница настоящая или просто так совпало.',
-    businessAndLife: 'В бизнесе: проверка новых кнопок, скидок, дизайнов и лекарств до запуска на всех. В жизни: защищает от поспешных выводов и иллюзий («после — не значит вследствие»).',
-    theaterAngle: 'сравнение двух версий финала или светового оформления, чтобы честно понять, какая постановка вызывает больше отклика у зрителей',
-    cultureAngle: 'измерение реального эффекта просветительских кампаний: какие ролики и интерактивы действительно повышают интерес к языку и традициям',
-  },
-  {
-    key: 'transformers_dl',
-    title: 'Трансформеры, Attention и LLM',
-    patterns: [/transformer|трансформер/i, /attention|внимани/i, /flashattention/i, /embedding|эмбеддинг/i, /token|токен/i, /zero|fsdp/i, /квантизац|quantiz/i, /lora|fine-tun/i, /softmax/i, /relu|sigmoid|tanh/i, /shap|lime|интерпрет/i, /обратн\w*\s+распростр|backprop/i, /кластер|k-means/i, /обучен\w*\s+с\s+учителем|supervised|без\s+учителя|unsupervised/i, /классификац/i, /регресс/i],
-    whatIsIt: 'Современные методы глубокого обучения и интерпретации моделей: позволяют компьютерам улавливать смыслы в текстах, звуках и изображениях и объяснять свои решения.',
-    simpleExplanation: 'Механизм внимания похож на маркер, которым вы выделяете самые важные слова в абзаце, чтобы мгновенно связать их по смыслу через весь текст.',
-    businessAndLife: 'В бизнесе: умный поиск по документам, перевод на лету, автоответчики поддержки и объяснение причин отказа в кредите. В жизни: голосовые помощники и субтитры к видео.',
-    theaterAngle: 'живые синхронные субтитры и поэтическая адаптация легенд для зрителей с разными языками прямо во время действия на сцене',
-    cultureAngle: 'создание семантического поиска по сказкам и эпосу народов России и сохранение звучания редких языков через бережные модели синтеза речи',
-  },
-  {
-    key: 'mlops_systems',
-    title: 'Архитектура систем, MLOps и консенсус',
-    patterns: [/mlops/i, /\bpsi\b|\bks\b/i, /дрейф|drift/i, /lsm/i, /raft|paxos|консенсус/i, /snapshot isolation|mvcc|транзакц/i, /bloom|фильтр блума/i, /feature store/i, /docker|kubernetes|ci\/cd/i, /мониторинг/i, /шард|sharding/i, /индекс/i, /mpp\b/i, /cache|кэш|persist/i],
-    whatIsIt: 'Инженерные механизмы, благодаря которым большие хранилища и умные модели работают круглосуточно, не ломаются при сбоях и не устаревают, когда жизнь вокруг меняется.',
-    simpleExplanation: 'Мало один раз сварить вкусное блюдо — нужно наладить чистую кухню, проверку свежести продуктов и резервные плиты, чтобы кормить тысячи гостей каждый день.',
-    businessAndLife: 'В бизнесе: надёжность банковских переводов 24/7, авто-замена устаревших моделей и защита от сбоев серверов. В жизни: благодаря этому приложения не теряют данные и не падают в праздники.',
-    theaterAngle: 'бесперебойная работа сложного комплекса проекторов, лазеров и звука на всём туре спектакля без срывов показов',
-    cultureAngle: 'устойчивая работа всероссийских цифровых библиотек и виртуальных музеев даже при огромном наплыве посетителей в дни фестивалей',
-  },
-  {
-    key: 'ml_basics',
-    title: 'Основы данных и машинного обучения',
-    patterns: [/machine learning|машинн\w*\s+обучен/i, /признак|feature/i, /data\s*science/i, /таблиц|строк|столбец/i, /нулев|null|nan|пропуск/i, /тип\w*\s+данн/i],
-    whatIsIt: 'Фундаментальный строительный кирпич работы с данными: превращение наблюдений из реального мира в понятные числа, свойства и закономерности.',
-    simpleExplanation: 'Как описывать ягоды или звёзды по приметам (цвет, размер, место, яркость), чтобы потом легко отличать одно от другого и замечать закономерности.',
-    businessAndLife: 'В бизнесе: основа любого умного сервиса — от прогноза погоды и цен на билеты до персональных рекомендаций книг и фильмов. В жизни: помогает принимать взвешенные решения по фактам, а не наугад.',
-    theaterAngle: 'оцифровка характеристик зрительного зала (численность, ритм, выбранные темы), чтобы каждая постановка была неповторимой',
-    cultureAngle: 'структурированное описание ремёсел, костюмов, песен и обычаев для удобного обучения школьников и путешественников',
-  },
-];
-
-function fallbackConceptByTopic(topicId: TopicId, optionText: string): ConceptEntry {
-  const shortTerm = optionText.length > 48 ? `${optionText.slice(0, 48)}…` : optionText;
-  const map: Record<TopicId, ConceptEntry> = {
-    ml_ds: {
-      key: 'fallback_ml',
-      title: `Понятие из ML / Data Science`,
-      patterns: [],
-      whatIsIt: `Вариант «${shortTerm}» относится к области машинного обучения, статистики и проверки гипотез на данных.`,
-      simpleExplanation: 'Представьте модель как внимательного ученика: она смотрит на примеры из прошлого, ищет общие закономерности и старается правильно предсказать новые случаи.',
-      businessAndLife: 'В бизнесе: помогает прогнозировать спрос, оценивать риски и находить скрытые закономерности в поведении клиентов. В жизни: лежит в основе умных рекомендаций, фильтров спама и распознавания речи.',
-      theaterAngle: 'превращение реакций зала, ритма речи и жестов в живые сценарии, где спектакль отвечает каждому зрителю',
-      cultureAngle: 'бережная систематизация, перевод и популяризация устного творчества, музыки и орнаментов для нового поколения',
-    },
-    sql_etl: {
-      key: 'fallback_sql',
-      title: `Понятие из SQL и баз данных`,
-      patterns: [],
-      whatIsIt: `Вариант «${shortTerm}» связан с языком запросов SQL, связями таблиц и организацией надёжного хранения данных.`,
-      simpleExplanation: 'Представьте огромную картотеку, где всё разложено по полочкам и ящичкам. SQL позволяет за секунду найти нужные карточки, сравнить их и сложить красивую сводку.',
-      businessAndLife: 'В бизнесе: фундамент отчётности, бухгалтерии, аналитики продаж и клиентских сервисов. В жизни: работает за каждым поиском билетов, товаров и банковских операций.',
-      theaterAngle: 'точное управление расписанием сцен, реквизитом, билетами и персональными ветками историй для каждого зрителя',
-      cultureAngle: 'создание удобных, доступных каждому электронных каталогов музеев, фольклорных записей и исторических маршрутов',
-    },
-    spark_hadoop: {
-      key: 'fallback_spark',
-      title: `Понятие из Big Data (Spark / Hadoop / Hive)`,
-      patterns: [],
-      whatIsIt: `Вариант «${shortTerm}» относится к технологиям распределённого хранения и быстрой обработки очень больших объёмов данных.`,
-      simpleExplanation: 'Когда данных так много, что один компьютер не справляется, задачу делят между десятками машин, которые трудятся дружно и одновременно.',
-      businessAndLife: 'В бизнесе: позволяет крупным компаниям обрабатывать миллиарды событий в сутки без простоев и потерь. В жизни: благодаря этому карты, ленты и облачные хранилища работают быстро для миллионов людей.',
-      theaterAngle: 'синхронная работа мультимедийных экранов, датчиков и звука в больших интерактивных пространствах без задержек',
-      cultureAngle: 'надёжное хранение и открытый доступ к масштабным цифровым архивам фото, аудио и видео культурного наследия страны',
-    },
-    json_python: {
-      key: 'fallback_py',
-      title: `Понятие из Python и форматов данных`,
-      patterns: [],
-      whatIsIt: `Вариант «${shortTerm}» описывает структуры данных, правила их передачи или инструменты автоматической обработки на языке Python.`,
-      simpleExplanation: 'Это способ записать информацию так, чтобы разные программы легко понимали друг друга — как общий алфавит и аккуратная анкета.',
-      businessAndLife: 'В бизнесе: ускоряет обмен данными между сайтами, приложениями и аналитическими отчётами. В жизни: стоит за прогнозами погоды, уведомлениями и удобными мобильными сервисами.',
-      theaterAngle: 'связь между пультом света, аудиосистемой и мобильным приложением зрителя в единый слаженный интерактив',
-      cultureAngle: 'простое создание открытых баз народных рецептов, сказок, слов и узоров, которыми удобно делиться в любых приложениях',
-    },
-    git: {
-      key: 'fallback_git',
-      title: `Понятие из Git и версионирования`,
-      patterns: [],
-      whatIsIt: `Вариант «${shortTerm}» относится к управлению историей изменений, совместной работе в ветках и защите проекта от потери данных.`,
-      simpleExplanation: 'Как дневник проекта с кнопкой «вернуться к любому вчерашнему дню»: можно смело пробовать новые идеи, не боясь испортить готовую работу.',
-      businessAndLife: 'В бизнесе: позволяет сотням специалистов работать над одним продуктом одновременно и без хаоса. В жизни: спасает любые творческие проекты от путаницы в версиях файлов.',
-      theaterAngle: 'хранение версий сценариев, световых партитур и интерактивов, чтобы возвращать удачные находки с любой репетиции',
-      cultureAngle: 'совместное пополнение словарей, карт и переводов эпосов носителями языка и исследователями с прозрачной историей правок',
-    },
-  };
-  return map[topicId];
+interface ResolvedConcept {
+  title: string;
+  whatIsIt: string;
+  simpleExplanation: string;
+  businessAndLife: string;
+  theaterAngle: string;
+  cultureAngle: string;
+  fromOptionOverride: boolean;
 }
 
-function findBestConcept(question: Question, optionText: string): ConceptEntry {
-  // First try matching directly on the clicked option text so distractors explain themselves accurately!
-  for (const entry of CONCEPT_LIBRARY) {
-    if (entry.patterns.some((re) => re.test(optionText))) {
-      return entry;
+function isExcluded(entry: ConceptEntry, text: string): boolean {
+  return Boolean(entry.exclude && entry.exclude.some((re) => re.test(text)));
+}
+
+const BROAD_CONCEPT_KEYS = new Set([
+  'sql_select_basic',
+  'git_commit_branch',
+  'python_basics',
+  'spark_catalyst_lazy',
+  'hadoop_hdfs_consensus',
+  'ml_paradigms',
+  'ab_experiment_design',
+]);
+
+function scoreConceptForQuestion(entry: ConceptEntry, question: Question): number {
+  const topicText = question.topicName;
+  const promptText = question.prompt;
+  const combined = `${topicText} ${promptText}`;
+
+  if (isExcluded(entry, combined)) {
+    return -100;
+  }
+
+  let score = 0;
+  let topicHits = 0;
+  let promptHits = 0;
+
+  for (const re of entry.patterns) {
+    if (re.test(topicText)) topicHits++;
+    if (re.test(promptText)) promptHits++;
+  }
+
+  if (topicHits === 0 && promptHits === 0) {
+    return 0;
+  }
+
+  score += topicHits * 8 + promptHits * 5;
+
+  if (entry.topics && entry.topics.length > 0) {
+    if (entry.topics.includes(question.topicId)) {
+      score += 4;
+    } else {
+      score -= 6;
     }
   }
-  // If option is a short value/formula/phrase (e.g. "4", "{}", "Да/Нет"), match against prompt + explanation
-  const combined = `${question.prompt} ${question.topicName} ${optionText}`;
+
+  if (BROAD_CONCEPT_KEYS.has(entry.key)) {
+    score -= 8;
+  }
+
+  return score;
+}
+
+function scoreConceptForOption(entry: ConceptEntry, question: Question, optionText: string): number {
+  const cleanOpt = optionText.trim();
+  if (!cleanOpt || cleanOpt.length > 90) {
+    return 0;
+  }
+  if (isExcluded(entry, `${question.prompt} ${cleanOpt}`)) {
+    return -100;
+  }
+  // Avoid letting unrelated topic concepts hijack short distractors like "Multi-List"
+  if (entry.topics && entry.topics.length > 0 && !entry.topics.includes(question.topicId)) {
+    return 0;
+  }
+
+  let hits = 0;
+  for (const re of entry.patterns) {
+    if (re.test(cleanOpt)) hits++;
+  }
+  if (hits === 0) return 0;
+
+  // Prefer concise term-like options over long explanatory sentences
+  const brevityBonus = cleanOpt.length <= 42 ? 3 : 1;
+  return hits * 4 + brevityBonus;
+}
+
+function findBestConcept(question: Question, optionText: string): ResolvedConcept {
+  const override = QUESTION_INSIGHT_OVERRIDES[question.id];
+  if (override) {
+    return {
+      ...override,
+      fromOptionOverride: false,
+    };
+  }
+
+  // 1) Best concept matching the question itself (topicName + prompt)
+  let bestQ: ConceptEntry | null = null;
+  let bestQScore = 0;
+
   for (const entry of CONCEPT_LIBRARY) {
-    if (entry.patterns.some((re) => re.test(combined))) {
-      return entry;
+    const s = scoreConceptForQuestion(entry, question);
+    if (s > bestQScore) {
+      bestQScore = s;
+      bestQ = entry;
     }
   }
-  return fallbackConceptByTopic(question.topicId, optionText);
+
+  // 2) Check if the clicked option is itself a distinct, specific concept term
+  //    (e.g., clicking "RMSE" or "ROC-AUC" inside a metrics comparison question)
+  let bestOpt: ConceptEntry | null = null;
+  let bestOptScore = 0;
+
+  for (const entry of CONCEPT_LIBRARY) {
+    const s = scoreConceptForOption(entry, question, optionText);
+    if (s > bestOptScore) {
+      bestOptScore = s;
+      bestOpt = entry;
+    }
+  }
+
+  // Use the option concept when it's clearly a named term (different from the question's main concept)
+  // AND the question didn't already have an ultra-strong exact topic lock to a specific interview/soft-skill concept.
+  const useOption =
+    bestOpt &&
+    bestOptScore >= 7 &&
+    bestOpt.key !== bestQ?.key &&
+    bestQ?.key !== 'interview_star' &&
+    bestQ?.key !== 'interview_no_exp' &&
+    bestQ?.key !== 'formats_json_csv';
+
+  if (useOption && bestOpt) {
+    return {
+      title: bestOpt.title,
+      whatIsIt: bestOpt.whatIsIt,
+      simpleExplanation: bestOpt.simpleExplanation,
+      businessAndLife: bestOpt.businessAndLife,
+      theaterAngle: bestOpt.theaterAngle,
+      cultureAngle: bestOpt.cultureAngle,
+      fromOptionOverride: true,
+    };
+  }
+
+  if (bestQ) {
+    return {
+      title: bestQ.title,
+      whatIsIt: bestQ.whatIsIt,
+      simpleExplanation: bestQ.simpleExplanation,
+      businessAndLife: bestQ.businessAndLife,
+      theaterAngle: bestQ.theaterAngle,
+      cultureAngle: bestQ.cultureAngle,
+      fromOptionOverride: false,
+    };
+  }
+
+  if (bestOpt) {
+    return {
+      title: bestOpt.title,
+      whatIsIt: bestOpt.whatIsIt,
+      simpleExplanation: bestOpt.simpleExplanation,
+      businessAndLife: bestOpt.businessAndLife,
+      theaterAngle: bestOpt.theaterAngle,
+      cultureAngle: bestOpt.cultureAngle,
+      fromOptionOverride: true,
+    };
+  }
+
+  const fallback = FALLBACK_BY_TOPIC[question.topicId];
+  return {
+    title: `${fallback.title} · ${question.topicName}`,
+    whatIsIt: `${fallback.whatIsIt} В этом вопросе речь идёт о теме «${question.topicName}».`,
+    simpleExplanation: fallback.simpleExplanation,
+    businessAndLife: fallback.businessAndLife,
+    theaterAngle: fallback.theaterAngle,
+    cultureAngle: fallback.cultureAngle,
+    fromOptionOverride: false,
+  };
 }
 
 function buildLevelNuance(level: number): string {
   if (level <= 2) {
-    return ' Это базовый фундамент, с которого легко начать знакомство с аналитикой данных даже без опыта.';
+    return ' Это базовый фундамент, с которого легко начать знакомство с темой даже без опыта.';
   }
   if (level <= 5) {
-    return ' На практике аналитик встречает это почти каждую неделю в реальных рабочих задачах.';
+    return ' На практике аналитик встречает это регулярно в рабочих задачах.';
   }
   if (level <= 8) {
-    return ' На уровне Middle понимание этой детали помогает заметно ускорять расчёты и избегать дорогих ошибок.';
+    return ' На уровне Middle понимание этой детали ускоряет расчёты и помогает избегать дорогих ошибок.';
   }
-  return ' На уровне Senior/Principal это ключевой рычаг архитектуры, надёжности и экономии ресурсов в крупных проектах.';
+  if (level === 13) {
+    return ' Этот вопрос часто задают на реальных собеседованиях Intern / Junior DS-ML.';
+  }
+  return ' На уровне Senior/Principal это ключевой рычаг архитектуры, надёжности и экономии ресурсов.';
 }
 
 export function getAnswerInsight(
@@ -430,6 +296,13 @@ export function getAnswerInsight(
   }
 
   const levelNote = buildLevelNuance(question.level);
+  const optionTieIn = concept.fromOptionOverride
+    ? ` Этот разбор относится именно к понятию из выбранного варианта «${optionText}».`
+    : options.revealVerdict
+      ? isCorrectOption
+        ? ` В данном вопросе правильная формулировка звучит так: «${optionText}».`
+        : ` Вариант «${optionText}» не отвечает условию вопроса, поэтому сверьтесь с разбором выше.`
+      : '';
 
   return {
     optionLetter: OPTION_LETTERS[optionIndex] ?? '?',
@@ -438,7 +311,7 @@ export function getAnswerInsight(
     verdictStatus,
     verdictExplanation,
     whatIsIt: `${concept.whatIsIt}${levelNote}`,
-    simpleExplanation: `${concept.simpleExplanation} Если коротко применительно к варианту «${optionText}» — это конкретный рабочий инструмент или приём, который решает свою понятную задачу в мире данных.`,
+    simpleExplanation: `${concept.simpleExplanation}${optionTieIn}`,
     businessAndLife: concept.businessAndLife,
     immersiveTheater: `В землях народа «${realm.name}»: ${concept.theaterAngle} — например, ${profile.theaterScene}, где образ «${realm.symbolName}» и дух ${realm.guardian} оживают с помощью данных.`,
     culturalPromotion: `Для продвижения культуры народа «${realm.name}»: ${concept.cultureAngle}. Это помогает бережно сохранять и ярко показывать наследие ${profile.archiveArtifact}, ${profile.craftOrSound} и маршруты ${profile.festivalOrSite} широкой аудитории.`,

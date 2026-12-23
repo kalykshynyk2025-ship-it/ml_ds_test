@@ -1,4 +1,5 @@
 import { LevelBestRecord, RealmId, RunSummary, SavedProgress } from '../types/game';
+import { MissionAttemptSummary, MissionId } from '../types/missions';
 
 const STORAGE_KEY = 'skazaniya_o_dannykh_progress_v1';
 
@@ -15,6 +16,8 @@ const DEFAULT_PROGRESS: SavedProgress = {
   mockRatings: {},
   recentRuns: [],
   levelRecords: {},
+  missionResults: {},
+  missionHistory: [],
   soundEnabled: true,
 };
 
@@ -52,6 +55,13 @@ export function loadProgress(): SavedProgress {
         parsed.levelRecords && typeof parsed.levelRecords === 'object'
           ? (parsed.levelRecords as Record<number, LevelBestRecord>)
           : {},
+      missionResults:
+        parsed.missionResults && typeof parsed.missionResults === 'object'
+          ? (parsed.missionResults as Partial<Record<MissionId, MissionAttemptSummary>>)
+          : {},
+      missionHistory: Array.isArray(parsed.missionHistory)
+        ? (parsed.missionHistory as MissionAttemptSummary[])
+        : [],
       soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
     };
   } catch {

@@ -4,12 +4,16 @@ import { CodexView } from './components/CodexView';
 import { GamePlayView } from './components/GamePlayView';
 import { InterviewView } from './components/InterviewView';
 import { MiniCoursesView } from './components/MiniCoursesView';
+import { MissionReportView } from './components/MissionReportView';
+import { MissionRunnerView } from './components/MissionRunnerView';
+import { MissionsMapView } from './components/MissionsMapView';
 import { RecordsView } from './components/RecordsView';
 import { SpaceBackdrop } from './components/SpaceBackdrop';
 import { SummaryView } from './components/SummaryView';
 import { TitleScreen } from './components/TitleScreen';
 import { TopBar } from './components/TopBar';
 import { LEVEL_META_MAP, LEVELS_META } from './data/levelsMeta';
+import { MISSION_MAP, MISSIONS, TOTAL_MISSION_TASKS } from './data/missions';
 import { QUESTIONS, QUESTIONS_BY_LEVEL } from './data/questions';
 import { REALM_MAP, REALMS, TOPIC_LABELS } from './data/realms';
 import {
@@ -22,6 +26,7 @@ import {
   SavedProgress,
   TopicId,
 } from './types/game';
+import { MissionAttemptSummary, MissionId } from './types/missions';
 import { playSoundFeedback } from './utils/audio';
 import { clearProgress, loadProgress, saveProgress } from './utils/storage';
 
@@ -120,10 +125,26 @@ function parseInitialSessionFromUrl(): {
   };
 }
 
+function hasClassicQuizQueryParams(): boolean {
+  if (typeof window === 'undefined') return false;
+  const params = new URLSearchParams(window.location.search);
+  return (
+    params.get('autostart') === '1' ||
+    params.has('mode') ||
+    params.has('level') ||
+    params.has('topic') ||
+    params.has('realm')
+  );
+}
+
 export default function App() {
   const initialUrl = useRef(parseInitialSessionFromUrl());
   const [progress, setProgress] = useState<SavedProgress>(() => loadProgress());
-  const [activeSection, setActiveSection] = useState<AppSection>('play');
+  const [activeSection, setActiveSection] = useState<AppSection>(() =>
+    hasClassicQuizQueryParams() ? 'play' : 'missions'
+  );
+  const [activeMissionId, setActiveMissionId] = useState<MissionId | null>(null);
+  const [reportFocusMissionId, setReportFocusMissionId] = useState<MissionId | null>(null);
   const [selectedLevel, setSelectedLevel] = useState<number>(() => initialUrl.current.config.level);
   const [gameState, setGameState] = useState<GameState>(() =>
     initialUrl.current.autoStart ? 'PLAYING' : 'TITLE_MENU'
@@ -357,11 +378,40 @@ export default function App() {
     setActiveSection('play');
   };
 
+  const handleStartMission = (missionId: MissionId) => {
+    setActiveMissionId(missionId);
+    setReportFocusMissionId(null);
+    setActiveSection('missions');
+    playSoundFeedback('click', progress.soundEnabled);
+  };
+
+  const handleCompleteMission = (summary: MissionAttemptSummary) => {
+    setProgress((prev) => {
+      const next: SavedProgress = {
+        ...prev,
+        missionResults: {
+          ...(prev.missionResults ?? {}),
+          [summary.missionId]: summary,
+        },
+        missionHistory: [summary, ...(prev.missionHistory ?? [])].slice(0, 30),
+      };
+      saveProgress(next);
+      return next;
+    });
+    setActiveMissionId(null);
+    setReportFocusMissionId(summary.missionId);
+    setActiveSection('report');
+    playSoundFeedback('victory', progress.soundEnabled);
+  };
+
   const handleTopBarPrimaryAction = () => {
-    if (activeSection === 'play' && (gameState === 'PLAYING' || gameState === 'PAUSED')) {
+    if (activeSection === 'missions' && activeMissionId) {
+      setActiveMissionId(null);
+    } else if (activeSection === 'play' && (gameState === 'PLAYING' || gameState === 'PAUSED')) {
       handleExitToMenu();
     } else {
-      startGame({ mode: 'level_30', level: selectedLevel, timed: false });
+      setActiveMissionId(null);
+      setActiveSection('missions');
     }
   };
 
@@ -443,11 +493,55 @@ export default function App() {
       <TopBar
         activeSection={activeSection}
         gameState={gameState}
-        onNavigate={(section) => setActiveSection(section)}
+        isInMission={activeSection === 'missions' && Boolean(activeMissionId)}
+        onNavigate={(section) => {
+          setActiveSection(section);
+          setActiveMissionId(null);
+        }}
         onPrimaryAction={handleTopBarPrimaryAction}
       />
 
       <main className="flex-1">
+        {activeSection === 'missions' && !activeMissionId && (
+          <MissionsMapView
+            progress={progress}
+            onStartMission={handleStartMission}
+            onOpenReport={() => {
+              setReportFocusMissionId(null);
+              setActiveSection('report');
+            }}
+            onOpenClassicQuiz={() => {
+              setGameState('TITLE_MENU');
+              setActiveSection('play');
+            }}
+            onOpenCourses={() => setActiveSection('courses')}
+            onOpenInterview={() => setActiveSection('interview')}
+          />
+        )}
+
+        {activeSection === 'missions' && activeMissionId && (
+          <MissionRunnerView
+            key={activeMissionId}
+            mission={MISSION_MAP[activeMissionId]}
+            onCompleteMission={handleCompleteMission}
+            onExitToMap={() => setActiveMissionId(null)}
+          />
+        )}
+
+        {activeSection === 'report' && (
+          <MissionReportView
+            progress={progress}
+            focusMissionId={reportFocusMissionId}
+            onClearFocus={() => setReportFocusMissionId(null)}
+            onStartMission={handleStartMission}
+            onOpenMap={() => {
+              setActiveMissionId(null);
+              setActiveSection('missions');
+            }}
+            onResetProgress={handleResetProgress}
+          />
+        )}
+
         {activeSection === 'play' && gameState === 'TITLE_MENU' && (
           <TitleScreen
             progress={progress}
@@ -548,10 +642,10 @@ export default function App() {
       <footer className="border-t border-[#38BDF8]/18 bg-[#040812]/90 backdrop-blur-sm py-5 text-xs text-[#94A3B8]">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
           <span>
-            Сказания о Данных · {LEVELS_META.length} орбит · {QUESTIONS.length} заданий · 13
-            мини-курсов · штаб интервью
+            Сказания о Данных · {MISSIONS.length} миссий AI/ML ({TOTAL_MISSION_TASKS} задач) ·{' '}
+            {LEVELS_META.length} орбит ({QUESTIONS.length} вопросов) · 13 мини-курсов
           </span>
-          <span>Python · SQL · ML · Статистика · ETL/Airflow · Spark · LLM · STAR</span>
+          <span>PyTorch · ASR · RL · vLLM/SGLang · SQL/Vector DB · FastAPI · LLM · SDD/Docker</span>
         </div>
       </footer>
     </div>

@@ -1,3 +1,5 @@
+import type { MissionAttemptSummary, MissionId } from './missions';
+
 export type RealmId =
   | 'mari'
   | 'khakas'
@@ -17,7 +19,15 @@ export type TopicId =
   | 'json_python'
   | 'git';
 
-export type AppSection = 'play' | 'courses' | 'interview' | 'atlas' | 'codex' | 'records';
+export type AppSection =
+  | 'missions'
+  | 'play'
+  | 'courses'
+  | 'interview'
+  | 'atlas'
+  | 'codex'
+  | 'records'
+  | 'report';
 
 export type GameState = 'TITLE_MENU' | 'PLAYING' | 'PAUSED' | 'GAME_OVER';
 
@@ -178,5 +188,7 @@ export interface SavedProgress {
   mockRatings: Record<string, 'confident' | 'review' | 'no_exp'>;
   recentRuns: RunSummary[];
   levelRecords: Record<number, LevelBestRecord>;
+  missionResults: Partial<Record<MissionId, MissionAttemptSummary>>;
+  missionHistory: MissionAttemptSummary[];
   soundEnabled: boolean;
 }
